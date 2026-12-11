@@ -336,6 +336,9 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
 .fav ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
 .fav li+li{margin-top:4px}
 .fav .ok{color:var(--accent);font-weight:500}
+.fav .como{color:var(--muted);font-size:13px}
+.fav ul.pas{margin:6px 0 4px;padding-left:16px}
+.fav ul.pas li+li{margin-top:8px}
 
 .mp{background:var(--raised);border-radius:16px;padding:14px;margin:0 0 14px}
 .mp h3{font:600 15px var(--sans);margin-bottom:10px}
@@ -2038,29 +2041,70 @@ window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null);
   const FACIL=['cpa','curso','cat','ext','ricm','cap','qualis','ic'];
   const ROT2={curso:'Fazer 2 cursos de 20 h na área da saúde',cat:'Assistir 2 Cátedras Lucasianas',ext:'Entrar em 2 projetos de extensão',ricm:'Publicar 2 artigos na RICM ou REES',cap:'Escrever 2 capítulos de livro',qualis:'Publicar 2 artigos Qualis',ic:'Concluir 2 iniciações científicas'};
   const ROT={cpa:'Fazer a avaliação da CPA',curso:'Fazer 1 curso de 20 h na área da saúde',cat:'Assistir 1 Cátedra Lucasiana',ext:'Entrar em 1 projeto de extensão',ricm:'Publicar 1 artigo na RICM ou REES',cap:'Escrever 1 capítulo de livro',qualis:'Publicar 1 artigo Qualis',ic:'Concluir 1 iniciação científica'};
+  const COMO={
+    cpa:'Responda a avaliação da CPA quando ela abrir no semestre. Leva uns 20 minutos e são os 2 pontos mais baratos do barema; confira se o comprovante sai completo.',
+    curso:'Escolha um curso online de 20 h ou mais na área da saúde, com certificado que mostre a carga horária (plataformas como a UNA-SUS têm vários gratuitos). Dá para fechar em um ou dois fins de semana, mas cada um vale só 0,5.',
+    cat:'Acompanhe a agenda da Cátedra Lucasiana, assista como ouvinte e guarde o certificado. Vale 0,5 por participação e depende de haver sessão antes do fim das inscrições.',
+    ext:'Entre num projeto de extensão no início do semestre, pelo edital da faculdade. Ele só conta depois de 1 semestre completo, então quem entra agora usa no próximo edital. Escolha um projeto com horário que caiba na sua grade.',
+    ricm:'O caminho mais curto para um artigo é um relato de caso ou uma revisão curta com um professor orientador, mandado para a RICM ou a REES. Conte 3 a 6 meses entre escrever, revisar e sair publicado; procure um professor de uma matéria em que você foi bem e chegue com uma ideia de caso.',
+    cap:'Capítulo depende de chamada da Editora Ciências Médicas e quase sempre de entrar num grupo que já está escrevendo. Não dá para planejar sozinho; pergunte a professores e ligas se há livro em andamento.',
+    qualis:'Artigo Qualis A1–A4 costuma sair de iniciação científica ou de grupo de pesquisa e demora 1 ano ou mais até a publicação. É uma meta de longo prazo.',
+    ic:'A IC só conta concluída, com 12 meses. Começar agora rende pontos daqui a mais de um ano, mas é o extra que mais vale (6) e costuma gerar artigo junto.'
+  };
+  const HORIZ=[
+    {t:'antes deste edital',ks:['cpa','curso','cat']},
+    {t:'até o próximo edital, em cerca de 6 meses',ks:['cpa','curso','cat','ext','ricm','cap']},
+    {t:'em 1 ano ou mais',ks:['cpa','curso','cat','ext','ricm','cap','qualis','ic']}
+  ];
+  const ESF={cpa:1,cat:1.5,curso:2,ext:4,ricm:8,cap:9,qualis:10,ic:12};
+  function dentro(m,ex,mv){ const a=avaliar(m,ex,mv); if(m.tipo!==2) return a.nivel>=3; const teto=m.dica?.provaTeto??82; return a.passa1!==false && a.pior!=null && a.pior<=teto }
+  function busca(m,mv,ks){
+    const lim=ks.map(k=>{ const e=EXTRAS.find(x=>x.k===k); return e.max-Math.min(st.ex[k]||0,e.max) });
+    let best=null; const add=new Array(ks.length).fill(0);
+    (function rec(d,c){ if(best&&c>=best.c) return;
+      if(d===ks.length){ if(!c) return; const sim={...st.ex}; ks.forEach((k,x)=>{ if(add[x]) sim[k]=(sim[k]||0)+add[x] });
+        if(extrasPts(sim)<=40+1e-9 && dentro(m,sim,mv)) best={c,sim,add:[...add]}; return }
+      for(let q=0;q<=lim[d];q++){ add[d]=q; rec(d+1,c+(q>1?q+.75:q)*ESF[ks[d]]) } add[d]=0 })(0,0);
+    return best && {sim:best.sim, passos:ks.map((k,x)=>[k,best.add[x]]).filter(([,q])=>q>0)};
+  }
+  const passoHTML=([k,q])=>{ const e=EXTRAS.find(x=>x.k===k); return `<li><b>${q>1?ROT2[k]:ROT[k]} (+${fmt(q*e.pts)})</b><br><span class="como">${COMO[k]}</span></li>` };
   function plano(m){
     const mv=num(st.media), a=avaliar(m,st.ex,mv), L=[];
-    if(a.nota==null) return {a,L:['Digite sua nota nessa matéria para eu montar o caminho.']};
-    if(a.elim) return {a,L:['Com nota abaixo de 75 o edital não deixa se inscrever nessa matéria.']};
-    if(a.nivel>=3){ L.push('<span class="ok">Pelas notas de corte anteriores, você já entraria.</span>'); if(m.tipo===2) L.push(esc(precisa(m,a))+'.'); return {a,L} }
-    // média: o próximo degrau, se estiver perto
-    if(mv!=null){ const f=[70,75,80,90].find(x=>Math.floor(mv+.5)<x); const r=f?precisaMedia(f,1):null;
-      if(r!=null && r<=95){ const ganho=mediaPts(f)-mediaPts(mv); L.push(`Para o próximo edital: com média ${fmt(Math.ceil(Math.max(r,0)))} no próximo período sua média global chega a ${f}, +${ganho} pontos${avaliar(m,st.ex,f).nivel>=3?', o que já te colocaria dentro':''}.`) } }
-    // procura a combinação de menor esforço que te coloca dentro
-    const ESF={cpa:1,cat:1.5,curso:2,ext:4,ricm:8,cap:8,qualis:10,ic:12};
-    const ks=Object.keys(ESF), lim=ks.map(k=>EXTRAS.find(x=>x.k===k).max-Math.min(st.ex[k]||0,EXTRAS.find(x=>x.k===k).max));
-    let best=null; const add=new Array(ks.length).fill(0);
-    (function rec(d,custo){
-      if(best&&custo>=best.custo) return;
-      if(d===ks.length){ if(custo===0) return; const sim={...st.ex}; ks.forEach((k,x)=>{ if(add[x]) sim[k]=(sim[k]||0)+add[x] });
-        if(extrasPts(sim)<=40+1e-9 && avaliar(m,sim,mv).nivel>=3) best={custo,sim,add:[...add]}; return }
-      for(let q=0;q<=lim[d];q++){ add[d]=q; rec(d+1,custo+q*ESF[ks[d]]) } add[d]=0;
-    })(0,0);
-    const ok=!!best, sim=best?best.sim:st.ex;
-    const lista=ok?ks.map((k,x)=>[k,best.add[x]]).filter(([,q])=>q>0).map(([k,q])=>`${q>1?ROT2[k]:ROT[k]} (+${fmt(q*EXTRAS.find(e=>e.k===k).pts)})`):[];
-    if(ok){ L.push(`Com os extras, o caminho mais leve é: ${lista.join('; ')}.`); if(m.tipo===2) L.push(esc(precisa(m,avaliar(m,sim,mv)))+'.') }
-    else L.push(m.tipo===2?esc(precisa(m,a))+'. Os extras sozinhos não bastam; o que mais pesa é a prova.':'Mesmo com todos os extras, o barema não alcança o corte dos semestres anteriores. Vale mirar em outra matéria.');
-    if(m.dica) L.push('Dica: '+esc(m.dica.txt));
+    if(a.nota==null) return {a,L:['Digite sua nota nessa matéria para eu montar a estratégia.']};
+    if(a.elim) return {a,L:['Com nota abaixo de 75 o edital não deixa se inscrever nessa matéria. Use as suas 2 inscrições em outras.']};
+    const teto=m.dica?.provaTeto;
+    // diagnóstico
+    if(m.tipo===2){
+      if(a.passa1===false) L.push(`<b>Onde você está:</b> barema ${fmt(a.b)}, e na 1ª etapa de 2026/1 o mínimo para fazer a prova foi ${fmt(m.etapa1_2026_1.corte)}. Faltam ${fmt(m.etapa1_2026_1.corte-a.b)} pontos só para chegar à prova.`);
+      else L.push(`<b>Onde você está:</b> com ${fmt(a.b)} de barema você chega à prova e precisaria de ${fmt(a.pior)} nela para entrar. Cada ponto de barema a mais é um ponto a menos que você precisa tirar na prova.`);
+    } else L.push(`<b>Onde você está:</b> ${esc(precisa(m,a))}. Aqui não tem prova: só o barema decide.`);
+    if(dentro(m,st.ex,mv)){
+      if(m.tipo!==2){ L.push('<span class="ok">Pelas notas de corte anteriores, você já entraria.</span>'); L.push('<b>Estratégia:</b> faça a CPA se ainda não fez, para ter folga caso o corte suba um pouco.') }
+      else {
+        const folga=teto?Math.min(teto,a.pior+8):Math.min(100,a.pior+8);
+        L.push(a.nivel>=3?'<span class="ok">Pelas notas de corte anteriores, você entraria tirando isso na prova.</span>':`A nota que você precisa é alcançável, mas apertada: a vaga se decide na prova.`);
+        L.push(`<b>Estratégia:</b> trate a prova como uma prova da matéria de novo. Comece a revisar 3 a 4 semanas antes, pelo conteúdo que mais cai, e faça questões e provas antigas se conseguir com veteranos. Mire em ${fmt(Math.ceil(folga))}${teto?`; normalmente ninguém passa de ${teto} aqui, então cada décimo conta`:' para ter folga'}.`);
+        const r0=busca(m,mv,['cpa','curso','cat']), qs=['cpa','curso','cat'].filter(k=>(st.ex[k]||0)<EXTRAS.find(e=>e.k===k).max);
+        if(qs.length){ const sim={...st.ex}; qs.forEach(k=>sim[k]=EXTRAS.find(e=>e.k===k).max); const n2=avaliar(m,sim,mv);
+          if(n2.pior<a.pior) L.push(`<span class="como">Se der tempo antes das inscrições, ${(x=>x.length>1?x.slice(0,-1).join(', ')+' e '+x.at(-1):x[0])(qs.map(k=>({cpa:'a CPA',curso:'2 cursos online de 20 h',cat:'2 Cátedras'})[k]))} baixam a nota que você precisa para ${fmt(n2.pior)}.</span>`) }
+      }
+    } else {
+      let feito=false;
+      for(const h of HORIZ){ const r=busca(m,mv,h.ks); if(!r) continue;
+        const na=avaliar(m,r.sim,mv);
+        L.push(`<b>Estratégia, ${h.t}:</b><ul class="pas">${r.passos.map(passoHTML).join('')}</ul>${m.tipo===2?`Com isso, a prova que você precisaria cai para ${fmt(na.pior)}.`:''}`);
+        if(h!==HORIZ[0]) L.push(`<span class="como">Antes disso, só com o que dá para fazer até este edital, ${m.tipo===2&&a.passa1!==false?`você ainda chega à prova e precisaria de ${fmt(a.pior)}: vale tentar se estudar pesado`:'não dá para entrar'}.</span>`);
+        feito=true; break }
+      if(!feito){
+        if(m.tipo===2&&a.passa1!==false) L.push(`<b>Estratégia:</b> os extras não bastam; tudo depende da prova, e você precisaria de ${fmt(a.pior)}${teto&&a.pior>teto?`, acima do que normalmente alguém tira (${teto})`:''}.`);
+        else L.push('<b>Estratégia:</b> nem com todos os extras o barema alcança os cortes anteriores.');
+        const alt=M.map(x=>[x,avaliar(x,st.ex,mv)]).filter(([x,y])=>x.nome!==m.nome&&!y.elim&&y.nota!=null&&y.nivel>=2).sort((p,q)=>q[1].nivel-p[1].nivel)[0];
+        if(alt) L.push(`Uma aposta mais realista para usar a inscrição: <b>${esc(alt[0].nome)}</b> (${esc(alt[1].txt)}).`);
+      }
+    }
+    if(mv!=null){ const f=[70,75,80,90].find(x=>Math.floor(mv+.5)<x), r=f?precisaMedia(f,1):null;
+      if(r!=null&&r<=95) L.push(`<span class="como">Para o próximo edital, uma média de ${fmt(Math.ceil(Math.max(r,0)))} no próximo período leva sua média global a ${f} (+${mediaPts(f)-mediaPts(mv)} no barema).</span>`) }
+    if(m.dica) L.push('<b>Sobre a monitoria:</b> '+esc(m.dica.txt));
     return {a,L};
   }
   window.renderFav=()=>{
