@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barema · Monitoria FCMMG</title>
+<meta name="claude:search" content="Calculadora de barema para a monitoria de Medicina. A pessoa digita a nota de cada matéria, a média global e as atividades extras, e vê se entraria em cada monitoria comparando com as notas de corte de semestres anteriores. Visual claro em tons de sálvia, com régua de pontos por matéria e simulador do tipo e se.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+/* Grade: coluna central de 1100px = 12 × 77px + 11 × 16px (924 + 176 = 1100). Linhas: 3/3/3/3, depois 8/4, depois 6/6. */
+:root{
+  --ground:#f9faf9; --surface:#eef2ec; --surface-2:#e5ebe2; --raised:#ffffff;
+  --border:#dde4da; --rule:#e9eee6; --control:#cfd8cc;
+  --text:#1f201d; --muted:#5d625a;
+  --accent:#1b6e66; --accent-ink:#ffffff;
+  --t-rem:#d3ece6; --t-rem-ink:#0f4c45;
+  --t-nrem:#e2eedb; --t-nrem-ink:#2c4a1f;
+  --t-briga:#f8efd9; --t-briga-ink:#7a4f0c;
+  --t-fora:#f8e6e3; --t-fora-ink:#7a1d14;
+  --t-neutro:#eceeea; --t-neutro-ink:#45493f;
+  --radius-card:22px; --radius-row:14px; --radius-control:999px;
+  --gap:16px; --pad:20px;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --sans:"Instrument Sans",Inter,system-ui,sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ground);color:var(--text);font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:64px 0 96px}
+@media (max-width:1140px){.wrap{padding:48px 20px 80px}}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap)}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+
+/* Saudação */
+header{margin-bottom:44px}
+h1{font:400 48px/1.08 var(--serif);letter-spacing:-0.01em;max-width:22ch;text-wrap:balance}
+.sub{margin-top:12px;color:var(--muted);font-size:15px;max-width:70ch}
+.sub b{color:var(--text);font-weight:500}
+
+/* Contadores */
+.tile{background:var(--surface);border-radius:var(--radius-card);padding:16px 18px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .lbl{color:var(--muted);font-size:13px}
+.tile .val{font-size:32px;line-height:1.1;font-weight:400;font-variant-numeric:tabular-nums}
+.tile .val small{font-size:15px;color:var(--muted);margin-left:2px}
+.tile .cap{color:var(--muted);font-size:12px}
+
+/* Painéis */
+.panel{background:var(--surface);border-radius:var(--radius-card);padding:var(--pad)}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ph h2{font-size:14px;font-weight:600}
+.chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.ph .sp{flex:1}
+.seg{display:flex;gap:2px;background:var(--surface-2);border-radius:999px;padding:3px}
+.seg button{white-space:nowrap;flex:1 0 auto;border:0;background:transparent;padding:5px 12px;border-radius:999px;font-size:13px;color:var(--muted);cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms var(--ease-out)}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--text)}
+.seg button:active{transform:scale(.97)}
+
+/* Linhas de matéria */
+.rows{display:flex;flex-direction:column;gap:8px}
+.grp{display:block}
+.grp+.grp{margin-top:6px}
+.grp>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 4px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);user-select:none;transition:color 160ms ease}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary:hover{color:var(--text)}
+.grp>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grp>summary .chev{width:16px;height:16px;flex:none;transition:transform 200ms var(--ease-out)}
+.grp:not([open])>summary .chev{transform:rotate(-90deg)}
+.grp>summary .n{font-weight:400}
+.gl{display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+@media (min-width:981px){.rows{max-height:640px;overflow-y:auto;margin-right:-8px;padding-right:8px;scrollbar-width:thin}}
+.row{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 84px 60px minmax(90px,150px) minmax(118px,auto);align-items:center;gap:14px;background:var(--raised);border:1px solid var(--border);border-radius:var(--radius-row);padding:10px 14px;min-height:63px;cursor:pointer;transition:border-color 160ms ease,transform 120ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.row:hover{border-color:var(--control)}}
+.row:active{transform:scale(.995)}
+.row[aria-current="true"]{border-color:var(--accent);background:#f6fbf9}
+.row .nm{font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.row .meta{color:var(--muted);font-size:13px;line-height:1.35}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{font-size:12px;line-height:1;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.tag-aviso{background:var(--t-briga);color:var(--t-briga-ink)}
+.tag-bom{background:var(--t-nrem);color:var(--t-nrem-ink)}
+.tag-neutro{background:var(--t-neutro);color:var(--t-neutro-ink)}
+.dica{margin:-6px 0 16px;padding:10px 12px;border-radius:12px;background:var(--raised);font-size:14px}
+.dica b{font-weight:600}
+.row .pts{text-align:right;font-variant-numeric:tabular-nums;font-size:16px}
+.row .pts small{display:block;color:var(--muted);font-size:11px}
+.inp{width:100%;height:40px;font-size:16px;border:1px solid var(--control);border-radius:10px;background:var(--raised);padding:0 10px;text-align:right;font-variant-numeric:tabular-nums;transition:border-color 160ms ease}
+.inp:focus{outline:2px solid rgba(27,110,102,.25);outline-offset:1px;border-color:var(--accent)}
+.inp::placeholder{color:#9aa096}
+.pill{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;white-space:nowrap;transition:background-color 200ms ease,color 200ms ease}
+.p-rem{background:var(--t-rem);color:var(--t-rem-ink)}
+.p-nrem{background:var(--t-nrem);color:var(--t-nrem-ink)}
+.p-briga{background:var(--t-briga);color:var(--t-briga-ink)}
+.p-fora{background:var(--t-fora);color:var(--t-fora-ink)}
+.p-neutro{background:var(--t-neutro);color:var(--t-neutro-ink)}
+.vd{text-align:right}
+
+/* Régua */
+.bar{position:relative;height:28px}
+.bar .track{position:absolute;left:0;right:0;top:13px;height:3px;border-radius:2px;background:var(--rule)}
+.bar .tk{position:absolute;top:7px;width:2px;height:15px;border-radius:1px;background:#a7ada3;transform:translateX(-1px)}
+.bar .tk.now{background:var(--text)}
+.bar .tk.prova{background:var(--t-fora-ink);opacity:.5}
+.bar .me{position:absolute;top:8px;width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid var(--raised);transform:translateX(-50%);transition:left 260ms var(--ease-out)}
+.bar .lab{position:absolute;top:-6px;font-size:10px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+
+/* Dados pessoais */
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.f label,.f .l{font-size:13px;font-weight:500}
+.f .h{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0}
+.step+.step{border-top:1px solid var(--rule)}
+.step .t{font-size:14px;line-height:1.3}
+.step .t small{display:block;color:var(--muted);font-size:12px}
+.ctr{display:flex;align-items:center;gap:4px;flex:none}
+.ctr button{width:28px;height:28px;border-radius:50%;border:0;background:var(--surface-2);cursor:pointer;font-size:16px;line-height:1;transition:transform 120ms var(--ease-out),background-color 160ms ease}
+.ctr button:hover{background:var(--control)}
+.ctr button:active{transform:scale(.92)}
+.ctr button:disabled{opacity:.35;cursor:default;transform:none}
+.ctr output{min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
+.sw{width:36px;height:20px;border-radius:999px;background:var(--control);border:0;position:relative;cursor:pointer;transition:background-color 180ms ease;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform 200ms var(--ease-out)}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(16px)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:12px;border-top:1px solid var(--border)}
+.sum b{font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
+
+/* Detalhe */
+.det h3{font:400 28px/1.15 var(--serif);margin-bottom:6px}
+.det .lead{color:var(--muted);margin-bottom:16px;max-width:60ch}
+.break{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.break div{background:var(--raised);border-radius:14px;padding:10px 12px}
+.break span{display:block;color:var(--muted);font-size:12px}
+.break b{font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lg td,.lg th{text-align:left}
+.lg td.r,.lg th.r{text-align:right}
+.lg tr.cl{cursor:pointer}
+@media (hover:hover) and (pointer:fine){.lg tr.cl:hover td{background:var(--raised)}}
+.lg .nm{font-weight:500}
+.lg .sub2{color:var(--muted);font-size:13px}
+.lg tr.out td{color:var(--muted)}
+@media (max-width:640px){
+  .lg thead{display:none}
+  .lg tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  .lg td{border:0;padding:0}
+  .lg td.c-per,.lg td.c-fmt{display:none}
+  .lg td.c-pre{grid-column:1/-1}
+  .lg td:last-child{grid-column:1/-1;text-align:left;margin-top:6px}
+}
+
+th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--rule)}
+td.d{color:#9aa096}
+.note{margin-top:12px;font-size:13px;color:var(--muted)}
+
+/* E se */
+.what{display:flex;flex-direction:column;gap:2px}
+.chg{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--rule);font-size:13px}
+.chg:first-child{border-top:0}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.btn-imp{width:100%;margin:-2px 0 14px;height:38px;font-weight:500}
+.imp{margin:-4px 0 16px}
+.ta{height:auto;min-height:120px;padding:10px;text-align:left;resize:vertical;line-height:1.4}
+.imp-a{display:flex;gap:8px;margin-top:8px}
+.btn-pri{background:var(--accent);color:var(--accent-ink)}
+.btn-pri:hover{background:#155a53}
+.btn{border:0;border-radius:999px;height:34px;padding:0 14px;background:var(--surface-2);cursor:pointer;font-size:13px;transition:transform 120ms var(--ease-out),background-color 160ms ease}
+.btn:hover{background:var(--control)}
+.btn:active{transform:scale(.97)}
+footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
+
+.row-in{animation:rowIn 260ms var(--ease-out) both}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:0ms!important;animation:none!important}}
+/* ===== Retrospectiva ===== */
+.retro-cta{margin-top:var(--gap);background:#123f39;color:#eef5f0;border-radius:var(--radius-card);padding:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;overflow:hidden;position:relative}
+.retro-cta h2{font:400 36px/1.05 var(--serif);letter-spacing:-0.01em;text-wrap:balance}
+.retro-cta p{color:#b7cfc7;margin-top:8px;max-width:52ch;font-size:15px}
+.retro-btn{border:0;border-radius:999px;height:52px;padding:0 26px;background:#cdeee3;color:#0d332e;font:600 15px var(--sans);cursor:pointer;transition:transform 160ms var(--ease-out),background-color 200ms ease,opacity 200ms ease;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.retro-btn:hover{background:#e2f7ef}}
+.retro-btn:active{transform:scale(.97)}
+.retro-btn:disabled{opacity:.45;cursor:default;transform:none}
+.retro-cta .ring-deco{position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;border:28px solid rgba(205,238,227,.07);pointer-events:none}
+@media (max-width:640px){.retro-cta{grid-template-columns:1fr;padding:22px}.retro-cta h2{font-size:28px}.retro-btn{width:100%}}
+
+.rx{position:fixed;inset:0;z-index:50;background:var(--rx-bg,#0f3a35);color:#eef5f0;display:flex;align-items:center;justify-content:center;transition:background-color 700ms cubic-bezier(0.77,0,0.175,1),opacity 260ms ease;overflow:hidden}
+.rx[hidden]{display:none}
+.rx.fade{opacity:0}
+.rx-bars{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;right:64px;display:flex;gap:5px;z-index:3}
+.rx-bar{flex:1;height:3px;border-radius:2px;background:rgba(238,245,240,.22);overflow:hidden}
+.rx-bar i{display:block;height:100%;background:#eef5f0;transform:scaleX(0);transform-origin:left}
+.rx-bar.done i{transform:scaleX(1)}
+.rx-x{position:absolute;top:max(6px,env(safe-area-inset-top));right:10px;z-index:4;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#eef5f0;font-size:26px;line-height:1;cursor:pointer;transition:transform 140ms var(--ease-out),background-color 160ms ease}
+.rx-x:hover{background:rgba(238,245,240,.1)}.rx-x:active{transform:scale(.92)}
+.rx-nav{position:absolute;top:0;bottom:0;width:34%;border:0;background:transparent;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rx-prev{left:0}.rx-next{right:0;width:66%}
+.rx.is-final .rx-stage{z-index:3}
+.rx-stage{position:relative;width:min(760px,100%);height:100%;padding:72px 28px 48px;z-index:1;pointer-events:none}
+.rx-s{position:absolute;inset:72px 28px 56px;display:flex;flex-direction:column;justify-content:center;gap:18px;transition:opacity 260ms ease,transform 320ms var(--ease-out),filter 260ms ease}
+.rx-s.out{opacity:0;transform:scale(.96) translateY(-12px);filter:blur(6px)}
+.rx-s .a{opacity:0;transform:translateY(28px);filter:blur(10px);transition:opacity 700ms var(--ease-out),transform 950ms var(--ease-out),filter 700ms var(--ease-out);transition-delay:calc(var(--i,0) * 110ms + 120ms)}
+.rx-s.in .a{opacity:1;transform:none;filter:none}
+.rx-k{font-size:15px;color:#a9c9bf;font-weight:500}
+.rx-h{font:400 clamp(40px,7.4vw,76px)/1 var(--serif);letter-spacing:-0.02em;text-wrap:balance}
+.rx-big{font:400 clamp(96px,24vw,220px)/.85 var(--serif);letter-spacing:-0.04em;font-variant-numeric:tabular-nums}
+.rx-big small{font-size:.28em;letter-spacing:0;color:#a9c9bf;margin-left:.15em}
+.rx-p{font-size:clamp(16px,2.2vw,20px);line-height:1.45;color:#d6e6e0;max-width:34ch}
+.rx-p b{color:#fff;font-weight:600}
+.rx-reveal{display:block;clip-path:inset(0 100% 0 0);transition:clip-path 1100ms cubic-bezier(0.77,0,0.175,1) 380ms}
+.rx-s.in .rx-reveal{clip-path:inset(0 0 0 0)}
+.rx-words span{display:inline-block;opacity:0;transform:translateY(.5em) rotate(2deg);filter:blur(8px);transition:opacity 600ms var(--ease-out),transform 800ms var(--ease-out),filter 600ms var(--ease-out);transition-delay:calc(var(--w) * 70ms + 150ms)}
+.rx-s.in .rx-words span{opacity:1;transform:none;filter:none}
+.rx-ringw{position:relative;width:min(300px,62vw);aspect-ratio:1}
+.rx-ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rx-ringw circle{fill:none;stroke-width:14}
+.rx-ringw .bg{stroke:rgba(238,245,240,.12)}
+.rx-ringw .fg{stroke:#9fe0cf;stroke-linecap:round;transition:stroke-dashoffset 1600ms var(--ease-out) 500ms}
+.rx-ringw .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rx-ringw .mid b{font:400 clamp(56px,13vw,96px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.rx-ringw .mid span{color:#a9c9bf;font-size:14px}
+.rx-bars2{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px}
+.rx-br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.rx-br .t{height:10px;grid-column:1/-1;border-radius:6px;background:rgba(238,245,240,.1);overflow:hidden}
+.rx-br .t i{display:block;height:100%;border-radius:6px;background:#9fe0cf;transform:scaleX(0);transform-origin:left;transition:transform 1200ms var(--ease-out);transition-delay:calc(var(--i) * 120ms + 450ms)}
+.rx-s.in .rx-br .t i{transform:scaleX(var(--p))}
+.rx-chips{display:flex;flex-wrap:wrap;gap:8px;max-width:620px}
+.rx-chip{padding:8px 14px;border-radius:999px;background:rgba(238,245,240,.1);font-size:14px;opacity:0;transform:translateY(16px) scale(.94);transition:opacity 500ms var(--ease-out),transform 700ms var(--ease-out);transition-delay:calc(var(--i) * 60ms + 500ms)}
+.rx-chip.ok{background:#cdeee3;color:#0d332e}
+.rx-s.in .rx-chip{opacity:1;transform:none}
+.rx-pill{align-self:flex-start;padding:8px 16px;border-radius:999px;background:#cdeee3;color:#0d332e;font-weight:600;font-size:15px}
+.rx-pill.warn{background:#f6e3b8;color:#5c3a05}.rx-pill.bad{background:#f4cfc8;color:#6a1a12}
+.rx-final{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.rx-final div{background:rgba(238,245,240,.08);border-radius:18px;padding:14px 16px}
+.rx-final span{display:block;color:#a9c9bf;font-size:13px}
+.rx-final b{display:block;font:400 30px/1.1 var(--serif);margin-top:4px;font-variant-numeric:tabular-nums}
+.rx-final .wide{grid-column:1/-1}.rx-final .wide b{font-size:24px;line-height:1.2}
+.rx-acts{display:flex;gap:10px;flex-wrap:wrap;pointer-events:auto;position:relative;z-index:5}
+.rx-acts button{border:0;border-radius:999px;height:46px;padding:0 20px;font:600 14px var(--sans);cursor:pointer;background:#cdeee3;color:#0d332e;transition:transform 140ms var(--ease-out),background-color 160ms ease}
+.rx-acts button.g{background:rgba(238,245,240,.12);color:#eef5f0}
+.rx-acts button:active{transform:scale(.97)}
+.rx-orbit{position:absolute;width:min(130vmin,1100px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(238,245,240,.08);left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(var(--sc,1));transition:transform 1400ms cubic-bezier(0.77,0,0.175,1);pointer-events:none}
+.rx-orbit::before{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#9fe0cf;top:-7px;left:50%;margin-left:-7px;box-shadow:0 0 0 6px rgba(159,224,207,.15)}
+.rx-orbit.o2{width:min(86vmin,720px);border-color:rgba(238,245,240,.06);transform:translate(-50%,-50%) rotate(calc(var(--rot,0deg) * -1.6)) scale(var(--sc,1))}
+.rx-orbit.o2::before{width:8px;height:8px;margin-left:-4px;top:-4px;background:#f6e3b8}
+.rx-hint{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(238,245,240,.5);font-size:12px;z-index:1}
+.cf{position:fixed;width:9px;height:14px;border-radius:2px;z-index:60;pointer-events:none;top:0;left:0}
+@media (prefers-reduced-motion:reduce){
+  .rx .a,.rx-s,.rx-chip,.rx-words span{transition:opacity 400ms ease!important;transform:none!important;filter:none!important}
+  .rx-reveal{clip-path:none!important}
+  .rx-br .t i{transition:none!important}
+  .rx-orbit{transition:none!important}
+}
+
+
+/* Tablet */
+@media (max-width:980px){
+  .s3{grid-column:span 6}.s8,.s4,.s6{grid-column:span 12}
+  h1{font-size:40px}
+}
+/* Linhas compactas */
+@media (max-width:1100px) and (min-width:641px){
+  .row{grid-template-columns:minmax(0,1fr) 76px 52px minmax(70px,110px) minmax(112px,auto);gap:10px}
+}
+@media (max-width:860px){
+  .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n i" "b b" "p v";row-gap:8px}
+  .row .c-i{width:84px;justify-self:end}
+  .row .c-n{grid-area:n}.row .c-i{grid-area:i}.row .c-b{grid-area:b}.row .pts{grid-area:p;text-align:left}.row .vd{grid-area:v}
+  .row .pts small{display:inline;margin-left:4px}
+}
+/* Celular */
+@media (max-width:640px){
+  .wrap{padding:28px 16px 64px}
+  h1{font-size:30px}
+  header{margin-bottom:28px}
+  .tile{min-height:108px}.tile .val{font-size:26px}
+  .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n i" "b b" "p v";row-gap:8px}
+  .row .c-i{width:76px;justify-self:end}
+  .row .c-n{grid-area:n}.row .c-i{grid-area:i}.row .c-b{grid-area:b}.row .pts{grid-area:p;text-align:left}.row .vd{grid-area:v}
+  .row .pts small{display:inline;margin-left:4px}
+  .break{grid-template-columns:1fr 1fr}
+  .ph .seg{width:100%;display:grid;grid-template-columns:repeat(4,auto)}
+  .seg button{padding:6px 6px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1 id="greet">Coloque suas notas e veja onde você entra.</h1>
+    <p class="sub" id="greetSub">Monitoria FCMMG · Medicina. As notas de corte vêm dos resultados oficiais de 2025/2 e 2026/2, e o barema segue o edital 2026/2.</p>
+  </header>
+
+  <section class="grid" aria-label="Resumo">
+    <div class="tile s3"><span class="lbl">Média global</span><span class="val num" id="tMedia">–</span><span class="cap" id="tMediaCap">Preencha ao lado</span></div>
+    <div class="tile s3"><span class="lbl">Atividades extras</span><span class="val num" id="tExtras">0<small>/40</small></span><span class="cap" id="tExtrasCap">IC, extensão, artigos, CPA…</span></div>
+    <div class="tile s3"><span class="lbl">Matérias em que você entraria</span><span class="val num" id="tEntra">–</span><span class="cap" id="tEntraCap">pelas notas de corte de 2026/2</span></div>
+    <div class="tile s3"><span class="lbl">Matérias com nota digitada</span><span class="val num" id="tNotas">0</span><span class="cap">o edital deixa você se inscrever em até 2</span></div>
+  </section>
+
+  <section class="panel" id="logPanel" style="margin-top:var(--gap)" aria-labelledby="logT">
+    <div class="ph"><h2 id="logT">Onde você pode se inscrever</h2><span class="chip num" id="logCnt">0</span><span class="sp"></span><span class="note" style="margin:0">Toda matéria com nota 75 ou mais, da mais forte para a mais difícil</span></div>
+    <div id="log"></div>
+  </section>
+
+  <section class="grid" style="margin-top:var(--gap)">
+    <div class="panel s8">
+      <div class="ph">
+        <h2>Suas matérias</h2><span class="chip num" id="cnt">40</span><span class="sp"></span>
+        <div class="seg" role="group" aria-label="Filtro">
+          <button aria-pressed="true" data-f="todas">Todas</button>
+          <button aria-pressed="false" data-f="nota">Com nota</button>
+          <button aria-pressed="false" data-f="1">Só barema</button>
+          <button aria-pressed="false" data-f="2">Com prova</button>
+        </div>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+
+    <aside class="panel s4" aria-label="Seus dados">
+      <div class="ph"><h2>Seus dados</h2><span class="sp"></span><button class="btn" id="limpar" type="button">Limpar</button></div>
+      <button class="btn btn-imp" id="impAbrir" type="button" aria-expanded="false" aria-controls="imp">Importar notas do EduConnect</button>
+      <div id="imp" class="imp" hidden>
+        <p class="f h">No EduConnect, abra cada período, selecione tudo (Ctrl+A), copie (Ctrl+C) e cole aqui. Pode colar vários períodos de uma vez.</p>
+        <textarea id="impTxt" class="inp ta" rows="6" placeholder="Cole aqui o texto da página de notas"></textarea>
+        <div class="imp-a"><button class="btn btn-pri" id="impOk" type="button">Importar</button><button class="btn" id="impX" type="button">Fechar</button></div>
+        <p class="note" id="impMsg" aria-live="polite"></p>
+      </div>
+      <div class="two">
+        <div class="f"><label for="media">Média global</label><input class="inp" id="media" inputmode="decimal" placeholder="ex. 86,4"></div>
+        <div class="f"><label for="periodo">Período</label><input class="inp" id="periodo" inputmode="numeric" placeholder="ex. 4"></div>
+      </div>
+      <p class="f h" style="margin-top:-6px">A média é arredondada: 89,5 vira 90. O período desempata quando a nota é igual.</p>
+      <div id="extras"></div>
+      <div class="sum"><span>Extras no barema</span><b id="extrasSum">0 / 40</b></div>
+    </aside>
+  </section>
+
+  <section class="grid" style="margin-top:var(--gap);align-items:start">
+    <div class="panel s6 det" id="det" aria-live="polite"></div>
+    <div class="panel s6">
+      <div class="ph"><h2>E se você somar mais uma atividade?</h2></div>
+      <p class="note" style="margin:-6px 0 12px">Ligue uma opção para ver em quais matérias o resultado muda.</p>
+      <div id="whatToggles"></div>
+      <div class="what" id="whatOut" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section class="retro-cta" aria-labelledby="retroT">
+    <span class="ring-deco" aria-hidden="true"></span>
+    <div><h2 id="retroT">Sua retrospectiva da monitoria</h2><p id="retroSub">Um resumo animado das suas chances, com a média, os extras, onde você pode se inscrever e suas duas melhores apostas.</p></div>
+    <button class="retro-btn" id="retroGo" type="button">Ver retrospectiva</button>
+  </section>
+
+  <footer>Os dados ficam só neste navegador. A estimativa usa as notas de corte do último selecionado de cada tipo de vaga. Nas matérias com prova, o corte da 1ª etapa vem do resultado de 2026/1. Quando a nota fica exatamente no corte, o desempate é o período e depois a idade. O edital não diz como arredonda a nota da matéria (89,5, por exemplo), então ela entra sem arredondar. Isto é uma previsão a partir de semestres anteriores, não um resultado oficial.</footer>
+</main>
+<div class="rx" id="rx" role="dialog" aria-modal="true" aria-label="Retrospectiva da monitoria" hidden>
+  <span class="rx-orbit" aria-hidden="true"></span><span class="rx-orbit o2" aria-hidden="true"></span>
+  <div class="rx-bars" id="rxBars"></div>
+  <button class="rx-x" id="rxX" type="button" aria-label="Fechar retrospectiva">×</button>
+  <button class="rx-nav rx-prev" id="rxPrev" type="button" aria-label="Voltar"></button>
+  <button class="rx-nav rx-next" id="rxNext" type="button" aria-label="Avançar"></button>
+  <div class="rx-stage" id="rxStage"></div>
+  <p class="rx-hint" id="rxHint">Toque para avançar · segure para pausar</p>
+</div>
+
+
+<script>
+// Gerado dos resultados oficiais FCMMG (2025/2, 2026/1 1ª etapa, 2026/2) e do edital 2026/2
+window.MONITORIAS = [
+ {
+  "nome": "Anatomia Humana I",
+  "tipo": 2,
+  "vagasRem": 4,
+  "vagasNrem": 10,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 144.5,
+    "corteNrem": 125.75,
+    "topo": 162.75,
+    "inscritos": 42,
+    "desclass": 25,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 139.5,
+    "corteNrem": 124.0,
+    "topo": 147.5,
+    "inscritos": 42,
+    "desclass": 26,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 47.0,
+   "inscritos": 56
+  }
+ },
+ {
+  "nome": "Anatomia Humana II",
+  "tipo": 2,
+  "vagasRem": 4,
+  "vagasNrem": 10,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 151.0,
+    "corteNrem": 126.0,
+    "topo": 158.0,
+    "inscritos": 42,
+    "desclass": 29,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 157.0,
+    "corteNrem": 135.0,
+    "topo": 166.0,
+    "inscritos": 42,
+    "desclass": 19,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 57.0,
+   "inscritos": 64
+  }
+ },
+ {
+  "nome": "Bioquímica",
+  "tipo": 2,
+  "vagasRem": 2,
+  "vagasNrem": 6,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 121.0,
+    "corteNrem": 107.0,
+    "topo": 132.0,
+    "inscritos": 20,
+    "desclass": 14,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 127.0,
+    "corteNrem": 117.5,
+    "topo": 127.5,
+    "inscritos": 17,
+    "desclass": 14,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 47.0,
+   "inscritos": 9
+  }
+ },
+ {
+  "nome": "Citologia e Histologia Básica",
+  "tipo": 2,
+  "vagasRem": 3,
+  "vagasNrem": 5,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 113.6,
+    "corteNrem": 111.5,
+    "topo": 125.5,
+    "inscritos": 22,
+    "desclass": 18,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 131.5,
+    "corteNrem": 122.9,
+    "topo": 144.4,
+    "inscritos": 36,
+    "desclass": 24,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 32.0,
+   "inscritos": 22
+  }
+ },
+ {
+  "nome": "Clínica Cirúrgica I",
+  "tipo": 1,
+  "vagasRem": 8,
+  "vagasNrem": 16,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 145.0,
+    "corteNrem": 122.0,
+    "topo": 167.0,
+    "inscritos": 29,
+    "desclass": 6,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 74.0,
+    "corteNrem": 69.0,
+    "topo": 84.0,
+    "inscritos": 56,
+    "desclass": 0,
+    "tipo": 1
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 50.0,
+   "inscritos": 54
+  }
+ },
+ {
+  "nome": "Clínica Médica I",
+  "tipo": 1,
+  "vagasRem": 5,
+  "vagasNrem": 7,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 70.0,
+    "corteNrem": 68.0,
+    "topo": 75.0,
+    "inscritos": 39,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 78.0,
+    "corteNrem": 76.0,
+    "topo": 80.0,
+    "inscritos": 44,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Clínica Médica II",
+  "tipo": 1,
+  "vagasRem": 5,
+  "vagasNrem": 7,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 71.0,
+    "corteNrem": 61.0,
+    "topo": 78.0,
+    "inscritos": 16,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 74.0,
+    "corteNrem": 72.0,
+    "topo": 80.0,
+    "inscritos": 31,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Epidemiologia e Bioestatística",
+  "tipo": 1,
+  "vagasRem": 0,
+  "vagasNrem": 8,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 67.0,
+    "topo": 73.0,
+    "inscritos": 44,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 63.0,
+    "topo": 76.0,
+    "inscritos": 23,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Exercício Profissional I: Ética/Bioética",
+  "tipo": 1,
+  "vagasRem": 1,
+  "vagasNrem": 5,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 70.0,
+    "corteNrem": 66.0,
+    "topo": 70.0,
+    "inscritos": 14,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 74.0,
+    "corteNrem": 57.5,
+    "topo": 74.0,
+    "inscritos": 4,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Farmacologia Aplicada à Medicina",
+  "tipo": 1,
+  "vagasRem": 2,
+  "vagasNrem": 6,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 78.0,
+    "corteNrem": 72.0,
+    "topo": 81.0,
+    "inscritos": 49,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 80.0,
+    "corteNrem": 76.0,
+    "topo": 80.0,
+    "inscritos": 39,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Farmacologia Básica e dos Sistemas",
+  "tipo": 2,
+  "vagasRem": 2,
+  "vagasNrem": 6,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 154.0,
+    "corteNrem": 147.0,
+    "topo": 157.0,
+    "inscritos": 40,
+    "desclass": 21,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 150.0,
+    "corteNrem": 136.5,
+    "topo": 152.0,
+    "inscritos": 40,
+    "desclass": 26,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 57.0,
+   "inscritos": 65
+  }
+ },
+ {
+  "nome": "Fisiologia Humana I",
+  "tipo": 2,
+  "vagasRem": 3,
+  "vagasNrem": 5,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 139.5,
+    "corteNrem": 130.5,
+    "topo": 144.5,
+    "inscritos": 40,
+    "desclass": 18,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 128.0,
+    "corteNrem": 117.0,
+    "topo": 137.0,
+    "inscritos": 40,
+    "desclass": 31,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 45.0,
+   "inscritos": 46
+  }
+ },
+ {
+  "nome": "Fisiologia Humana II",
+  "tipo": 2,
+  "vagasRem": 3,
+  "vagasNrem": 5,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 118.5,
+    "corteNrem": 113.0,
+    "topo": 144.0,
+    "inscritos": 40,
+    "desclass": 36,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 141.5,
+    "corteNrem": 132.0,
+    "topo": 154.0,
+    "inscritos": 32,
+    "desclass": 15,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 37.0,
+   "inscritos": 36
+  }
+ },
+ {
+  "nome": "Fundamentos de Semiologia",
+  "tipo": 1,
+  "vagasRem": 6,
+  "vagasNrem": 10,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 73.0,
+    "corteNrem": 69.0,
+    "topo": 81.0,
+    "inscritos": 107,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 75.0,
+    "corteNrem": 72.0,
+    "topo": 80.0,
+    "inscritos": 73,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Gestão em Saúde",
+  "tipo": 1,
+  "vagasRem": 0,
+  "vagasNrem": 4,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 71.0,
+    "topo": 74.0,
+    "inscritos": 22,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 76.0,
+    "topo": 81.0,
+    "inscritos": 43,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Histologia Aplicada à Medicina",
+  "tipo": 2,
+  "vagasRem": 3,
+  "vagasNrem": 5,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 119.8,
+    "corteNrem": 97.8,
+    "topo": 127.8,
+    "inscritos": 12,
+    "desclass": 6,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 113.0,
+    "corteNrem": 108.0,
+    "topo": 123.8,
+    "inscritos": 18,
+    "desclass": 13,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 39.0,
+   "inscritos": 11
+  }
+ },
+ {
+  "nome": "Humanização e Integralidade",
+  "tipo": 1,
+  "vagasRem": 1,
+  "vagasNrem": 5,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 74.0,
+    "corteNrem": 69.0,
+    "topo": 74.0,
+    "inscritos": 28,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 80.0,
+    "corteNrem": 74.0,
+    "topo": 80.0,
+    "inscritos": 38,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Imunologia Aplicada à Medicina",
+  "tipo": 1,
+  "vagasRem": 2,
+  "vagasNrem": 4,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 70.0,
+    "corteNrem": 65.0,
+    "topo": 74.0,
+    "inscritos": 38,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 73.0,
+    "corteNrem": 64.0,
+    "topo": 74.0,
+    "inscritos": 25,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Medicina Baseada em Evidências",
+  "tipo": 1,
+  "vagasRem": 1,
+  "vagasNrem": 3,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 81.0,
+    "corteNrem": 71.0,
+    "topo": 81.0,
+    "inscritos": 29,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 80.0,
+    "corteNrem": 72.0,
+    "topo": 80.0,
+    "inscritos": 15,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Metodologia Científica",
+  "tipo": 1,
+  "vagasRem": 1,
+  "vagasNrem": 5,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 74.0,
+    "corteNrem": 68.0,
+    "topo": 74.0,
+    "inscritos": 46,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 73.0,
+    "corteNrem": 65.0,
+    "topo": 73.0,
+    "inscritos": 45,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Microbiologia Aplicada à Medicina",
+  "tipo": 2,
+  "vagasRem": 2,
+  "vagasNrem": 6,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 154.4,
+    "corteNrem": 138.5,
+    "topo": 158.0,
+    "inscritos": 40,
+    "desclass": 25,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 160.5,
+    "corteNrem": 145.5,
+    "topo": 164.0,
+    "inscritos": 40,
+    "desclass": 20,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 53.0,
+   "inscritos": 44
+  }
+ },
+ {
+  "nome": "Neuroanatomia Médica",
+  "tipo": 2,
+  "vagasRem": 2,
+  "vagasNrem": 6,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 167.0,
+    "corteNrem": 149.0,
+    "topo": 173.0,
+    "inscritos": 24,
+    "desclass": 7,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 159.0,
+    "corteNrem": 152.0,
+    "topo": 164.0,
+    "inscritos": 24,
+    "desclass": 7,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 57.0,
+   "inscritos": 39
+  }
+ },
+ {
+  "nome": "Parasitologia Aplicada à Medicina",
+  "tipo": 2,
+  "vagasRem": 2,
+  "vagasNrem": 4,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 145.5,
+    "corteNrem": 127.5,
+    "topo": 153.0,
+    "inscritos": 30,
+    "desclass": 14,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 155.9,
+    "corteNrem": 131.1,
+    "topo": 156.8,
+    "inscritos": 30,
+    "desclass": 18,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 39.0,
+   "inscritos": 34
+  }
+ },
+ {
+  "nome": "Patologia Geral",
+  "tipo": 2,
+  "vagasRem": 2,
+  "vagasNrem": 6,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 161.5,
+    "corteNrem": 151.5,
+    "topo": 162.5,
+    "inscritos": 40,
+    "desclass": 16,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 168.0,
+    "corteNrem": 159.0,
+    "topo": 172.0,
+    "inscritos": 40,
+    "desclass": 13,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 57.0,
+   "inscritos": 59
+  }
+ },
+ {
+  "nome": "Patologia Médica I",
+  "tipo": 2,
+  "vagasRem": 3,
+  "vagasNrem": 7,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 147.0,
+    "corteNrem": 132.0,
+    "topo": 150.0,
+    "inscritos": 35,
+    "desclass": 19,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 143.5,
+    "corteNrem": 126.5,
+    "topo": 153.0,
+    "inscritos": 24,
+    "desclass": 14,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 35.0,
+   "inscritos": 43
+  }
+ },
+ {
+  "nome": "Patologia Médica II",
+  "tipo": 2,
+  "vagasRem": 3,
+  "vagasNrem": 7,
+  "porVaga": 5,
+  "hist": {
+   "2025.2": {
+    "corteRem": 162.0,
+    "corteNrem": 141.0,
+    "topo": 165.0,
+    "inscritos": 22,
+    "desclass": 6,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 156.9,
+    "corteNrem": 134.0,
+    "topo": 163.5,
+    "inscritos": 26,
+    "desclass": 11,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 37.0,
+   "inscritos": 13
+  }
+ },
+ {
+  "nome": "Pesquisa e Extensão",
+  "tipo": 2,
+  "vagasRem": 2,
+  "vagasNrem": 0,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 75.0,
+    "corteNrem": null,
+    "topo": 78.0,
+    "inscritos": 111,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Prática Formativa na Comunidade I",
+  "tipo": 1,
+  "vagasRem": 0,
+  "vagasNrem": 5,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 69.0,
+    "topo": 72.0,
+    "inscritos": 27,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 68.0,
+    "topo": 75.0,
+    "inscritos": 28,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Prática Formativa na Comunidade II",
+  "tipo": 1,
+  "vagasRem": 0,
+  "vagasNrem": 5,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 65.0,
+    "topo": 67.0,
+    "inscritos": 15,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 68.0,
+    "topo": 71.0,
+    "inscritos": 32,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Prática Formativa na Comunidade III",
+  "tipo": 1,
+  "vagasRem": 0,
+  "vagasNrem": 4,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 67.0,
+    "topo": 71.0,
+    "inscritos": 22,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 68.0,
+    "topo": 72.0,
+    "inscritos": 14,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Prática Formativa na Comunidade IV",
+  "tipo": 1,
+  "vagasRem": 0,
+  "vagasNrem": 4,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 66.0,
+    "topo": 69.0,
+    "inscritos": 17,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 69.0,
+    "topo": 72.0,
+    "inscritos": 12,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Prática Formativa na Comunidade V",
+  "tipo": 1,
+  "vagasRem": 0,
+  "vagasNrem": 4,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 66.0,
+    "topo": 70.0,
+    "inscritos": 12,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 70.0,
+    "topo": 76.0,
+    "inscritos": 18,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Prática Formativa na Comunidade VI",
+  "tipo": 1,
+  "vagasRem": 0,
+  "vagasNrem": 2,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 68.0,
+    "topo": 69.0,
+    "inscritos": 11,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 72.0,
+    "topo": 76.0,
+    "inscritos": 8,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Saúde da Criança e do Adolescente II",
+  "tipo": 1,
+  "vagasRem": 3,
+  "vagasNrem": 7,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 72.0,
+    "corteNrem": 69.0,
+    "topo": 73.0,
+    "inscritos": 52,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 75.0,
+    "corteNrem": 69.0,
+    "topo": 77.5,
+    "inscritos": 40,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Saúde da Mulher I",
+  "tipo": 1,
+  "vagasRem": 2,
+  "vagasNrem": 6,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 71.0,
+    "corteNrem": 63.0,
+    "topo": 72.0,
+    "inscritos": 52,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 77.0,
+    "corteNrem": 72.0,
+    "topo": 78.0,
+    "inscritos": 23,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Semiologia dos Sistemas",
+  "tipo": 1,
+  "vagasRem": 6,
+  "vagasNrem": 10,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 73.0,
+    "corteNrem": 69.0,
+    "topo": 80.0,
+    "inscritos": 90,
+    "desclass": 0,
+    "tipo": 1
+   },
+   "2026.2": {
+    "corteRem": 78.0,
+    "corteNrem": 70.0,
+    "topo": 84.0,
+    "inscritos": 47,
+    "desclass": 0,
+    "tipo": 1
+   }
+  }
+ },
+ {
+  "nome": "Técnicas Operatórias",
+  "tipo": 2,
+  "vagasRem": 8,
+  "vagasNrem": 14,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": 161.0,
+    "corteNrem": 155.0,
+    "topo": 178.0,
+    "inscritos": 66,
+    "desclass": 16,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": 167.0,
+    "corteNrem": 157.5,
+    "topo": 172.0,
+    "inscritos": 66,
+    "desclass": 20,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 52.0,
+   "inscritos": 80
+  }
+ },
+ {
+  "nome": "Treinamento de Habilidades I",
+  "tipo": 2,
+  "vagasRem": 0,
+  "vagasNrem": 4,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 149.0,
+    "topo": 158.0,
+    "inscritos": 12,
+    "desclass": 3,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 153.0,
+    "topo": 158.0,
+    "inscritos": 12,
+    "desclass": 1,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 59.0,
+   "inscritos": 26
+  }
+ },
+ {
+  "nome": "Treinamento de Habilidades II",
+  "tipo": 2,
+  "vagasRem": 0,
+  "vagasNrem": 4,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 145.0,
+    "topo": 151.0,
+    "inscritos": 12,
+    "desclass": 0,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 158.0,
+    "topo": 160.0,
+    "inscritos": 12,
+    "desclass": 2,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 61.0,
+   "inscritos": 43
+  }
+ },
+ {
+  "nome": "Treinamento de Habilidades III",
+  "tipo": 2,
+  "vagasRem": 0,
+  "vagasNrem": 4,
+  "porVaga": 3,
+  "hist": {
+   "2025.2": {
+    "corteRem": null,
+    "corteNrem": 143.0,
+    "topo": 152.0,
+    "inscritos": 12,
+    "desclass": 1,
+    "tipo": 2
+   },
+   "2026.2": {
+    "corteRem": null,
+    "corteNrem": 160.0,
+    "topo": 168.0,
+    "inscritos": 12,
+    "desclass": 0,
+    "tipo": 2
+   }
+  },
+  "etapa1_2026_1": {
+   "corte": 59.0,
+   "inscritos": 28
+  }
+ }
+];
+</script>
+<script>
+const M = window.MONITORIAS;
+/* Período em que cada matéria é cursada, pela grade de Medicina. Pesquisa e Extensão não tem período fixo. */
+const PERIODO_DA_MATERIA = {
+  'Anatomia Humana I':1, 'Bioquímica':1, 'Citologia e Histologia Básica':1, 'Metodologia Científica':1,
+  'Neuroanatomia Médica':1, 'Prática Formativa na Comunidade I':1, 'Treinamento de Habilidades I':1,
+  'Fisiologia Humana II':3, 'Imunologia Aplicada à Medicina':3, 'Parasitologia Aplicada à Medicina':3,
+  'Patologia Geral':3, 'Prática Formativa na Comunidade III':3, 'Treinamento de Habilidades III':3,
+  'Farmacologia Básica e dos Sistemas':4, 'Fundamentos de Semiologia':4, 'Humanização e Integralidade':4,
+  'Microbiologia Aplicada à Medicina':4, 'Patologia Médica I':4, 'Prática Formativa na Comunidade IV':4,
+  'Farmacologia Aplicada à Medicina':5, 'Patologia Médica II':5, 'Prática Formativa na Comunidade V':5,
+  'Saúde da Criança e do Adolescente II':5, 'Semiologia dos Sistemas':5, 'Técnicas Operatórias':5,
+  'Clínica Médica I':6, 'Exercício Profissional I: Ética/Bioética':6, 'Gestão em Saúde':6,
+  'Medicina Baseada em Evidências':6, 'Prática Formativa na Comunidade VI':6, 'Saúde da Mulher I':6,
+  'Clínica Cirúrgica I':7, 'Clínica Médica II':7,
+  'Anatomia Humana II':2, 'Epidemiologia e Bioestatística':2, 'Fisiologia Humana I':2,
+  'Histologia Aplicada à Medicina':2, 'Prática Formativa na Comunidade II':2, 'Treinamento de Habilidades II':2,
+};
+M.forEach(m=>{ m.periodo = PERIODO_DA_MATERIA[m.nome] ?? null });
+/* Dicas de quem já cursou. tom: aviso (pesa contra), bom (ajuda), neutro. provaTeto: nota que quase ninguém passa na prova. */
+const DICAS = {
+  'Bioquímica': {tags:[['Prova dificílima','aviso']], txt:'A prova é dificílima: normalmente ninguém tira mais de 70.', provaTeto:70},
+  'Anatomia Humana I': {tags:[['Carga horária pesada','aviso']], txt:'A carga horária da monitoria é muito pesada.'},
+  'Patologia Médica I': {tags:[['Carga horária pesada','aviso']], txt:'A carga horária da monitoria é muito pesada.'},
+  'Treinamento de Habilidades I': {tags:[['Carga horária pesada','aviso']], txt:'Como todo TH, a carga horária da monitoria é muito pesada.'},
+  'Treinamento de Habilidades II': {tags:[['Carga horária pesada','aviso']], txt:'Como todo TH, a carga horária da monitoria é muito pesada.'},
+  'Treinamento de Habilidades III': {tags:[['Carga horária pesada','aviso']], txt:'Como todo TH, a carga horária da monitoria é muito pesada.'},
+  'Fisiologia Humana I': {tags:[['Prova fácil','bom']], txt:'A prova costuma ser fácil.'},
+  'Fisiologia Humana II': {tags:[['Prova fácil','bom']], txt:'A prova costuma ser fácil.'},
+};
+for(const n of ['I','II','III','IV','V','VI']) DICAS['Prática Formativa na Comunidade '+n]={tags:[['Vai a campo','neutro'],['Bem tranquila','bom']], txt:'Tem que ir a campo, mas é muito fácil, sem complicação.'};
+M.forEach(m=>{ m.dica = DICAS[m.nome] || null });
+const tagHTML = m => m.dica ? m.dica.tags.map(([t,k])=>`<span class="tag tag-${k}">${t}</span>`).join('') : '';
+const EXTRAS = [
+  {k:'ic',   t:'Iniciação científica', h:'concluída, 12 meses', pts:6, max:2},
+  {k:'ext',  t:'Projeto de extensão', h:'1 semestre ou mais', pts:4, max:2},
+  {k:'qualis',t:'Artigo Qualis A1–A4', h:'últimos 3 anos', pts:3, max:2},
+  {k:'ricm', t:'Artigo na RICM ou REES', h:'', pts:3, max:2},
+  {k:'cap',  t:'Capítulo de livro', h:'Editora Ciências Médicas', pts:2, max:2},
+  {k:'curso',t:'Curso de 20 h ou mais', h:'área da saúde', pts:0.5, max:2},
+  {k:'cat',  t:'Cátedra Lucasiana', h:'como ouvinte', pts:0.5, max:2},
+  {k:'cpa',  t:'Avaliação da CPA', h:'participação completa', pts:2, max:1, sw:true},
+];
+const WHAT = [
+  {k:'ext', t:'+1 projeto de extensão', d:4},
+  {k:'ic', t:'+1 iniciação científica', d:6},
+  {k:'qualis', t:'+1 artigo Qualis', d:3},
+  {k:'cpa', t:'Fazer a CPA', d:2},
+];
+const KEY='barema-monitoria-v1';
+let st = load();
+function load(){try{return Object.assign({media:'',periodo:'',notas:{},ex:{},sel:null,filtro:'todas',what:{},fechados:{}},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return {media:'',periodo:'',notas:{},ex:{},sel:null,filtro:'todas',what:{},fechados:{}}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+const num = v => { if(v===''||v==null) return null; const n=parseFloat(String(v).replace(',','.')); return isFinite(n)?n:null };
+const fmt = (n,d) => n==null?'–':n.toLocaleString('pt-BR',{minimumFractionDigits:d??(Number.isInteger(n)?0:1),maximumFractionDigits:d??2});
+
+function mediaPts(m){ if(m==null) return null; const r=Math.floor(m+0.5); return r>=90?20:r>=80?15:r>=75?10:r>=70?5:0 }
+function notaPts(n){ return n>=90?40:n>=80?30:n>=75?20:null }
+function extrasPts(ex){ let s=0; for(const e of EXTRAS) s+=Math.min(ex[e.k]||0,e.max)*e.pts; return Math.min(s,40) }
+
+const SEMS=['2025.2','2026.2'];
+const semLabel = s => s.replace('.','/');
+
+/* Avaliação de uma matéria. Níveis: 4 entraria remunerada, 3 entraria, 2 na briga, 1 difícil, 0 fora/eliminado, -1 sem nota */
+function avaliar(m, ex, mediaV){
+  const nota = num(st.notas[m.nome]);
+  if(nota==null) return {nivel:-1, txt:'Sem nota', cls:'p-neutro'};
+  const np = notaPts(nota);
+  if(np==null) return {nivel:0, txt:'Nota abaixo de 75', cls:'p-fora', nota, elim:true};
+  const mp = mediaPts(mediaV) ?? 0;
+  const xp = extrasPts(ex);
+  const b = np+mp+xp;
+  const base = {nota,np,mp,xp,b};
+  const hist = SEMS.map(s=>[s,m.hist[s]]).filter(([s,h])=>h && h.tipo===m.tipo);
+  if(!hist.length) return {...base, nivel:-1, txt:'Sem histórico', cls:'p-neutro', hist};
+  if(m.tipo===1){
+    const cN = hist.map(([,h])=>h.corteNrem ?? h.corteRem);
+    const cR = hist.map(([,h])=>h.corteRem).filter(x=>x!=null);
+    const maxN=Math.max(...cN), minN=Math.min(...cN);
+    let nivel, txt, cls;
+    if(cR.length && b>Math.max(...cR)) {nivel=4; txt='Entraria remunerada'; cls='p-rem'}
+    else if(b>maxN){nivel=3; txt='Entraria'; cls='p-nrem'}
+    else if(b>=minN){nivel=2; txt= b===maxN||b===minN ? 'No limite' : 'Na briga'; cls='p-briga'}
+    else {nivel=1; txt=`Faltam ${fmt(minN-b)} pts`; cls='p-fora'}
+    return {...base,nivel,txt,cls,hist,folga:b-maxN};
+  }
+  // Duas etapas: nota final = barema + prova; prova mínima 60
+  const precisa = hist.map(([,h])=>Math.max(60,(h.corteNrem ?? h.corteRem)-b));
+  const pior=Math.max(...precisa), recente=precisa[precisa.length-1];
+  const e1 = m.etapa1_2026_1;
+  const passa1 = e1 ? b>=e1.corte : null;
+  let nivel, txt, cls;
+  if(pior>100){nivel=1; txt='Prova: mais de 100'; cls='p-fora'}
+  else if(pior<=70){nivel=3; txt=`Prova: ${fmt(pior)}+`; cls='p-nrem'}
+  else if(pior<=85){nivel=2; txt=`Prova: ${fmt(pior)}+`; cls='p-briga'}
+  else {nivel=1; txt=`Prova: ${fmt(pior)}+`; cls='p-fora'}
+  const teto=m.dica?.provaTeto;
+  if(teto && pior<=100){ if(pior>teto){nivel=1; cls='p-fora'} else if(pior>teto-8){nivel=Math.min(nivel,2); cls='p-briga'} }
+  if(passa1===false){nivel=Math.min(nivel,1); txt=`Faltam ${fmt(e1.corte-b)} p/ prova`; cls='p-fora'}
+  return {...base,nivel,txt,cls,hist,precisa,pior,recente,passa1,folga:(teto??85)-pior};
+}
+
+/* Régua de pontos */
+function regua(m,a){
+  if(a.b==null || !a.hist || !a.hist.length) return '<div class="bar"><div class="track"></div></div>';
+  if(m.tipo===1){
+    const lo=40, hi=100, x=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+    let h='<div class="bar"><div class="track"></div>';
+    a.hist.forEach(([s,hh])=>{ const c=hh.corteNrem??hh.corteRem; h+=`<span class="tk ${s==='2026.2'?'now':''}" style="left:${x(c)}%" title="Corte ${semLabel(s)}: ${fmt(c)}"></span>` });
+    return h+`<span class="me" style="left:${x(a.b)}%" title="Seu barema: ${fmt(a.b)}"></span></div>`;
+  }
+  // com prova: régua da nota de prova necessária, 50 a 100
+  const lo=50,hi=105,x=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  let h=`<div class="bar"><div class="track"></div><span class="tk prova" style="left:${x(60)}%" title="Mínimo da prova: 60"></span>`;
+  a.hist.forEach(([s],i)=>{ h+=`<span class="tk ${s==='2026.2'?'now':''}" style="left:${x(Math.min(a.precisa[i],105))}%" title="Prova necessária pelo corte de ${semLabel(s)}: ${fmt(a.precisa[i])}"></span>` });
+  return h+'</div>';
+}
+
+function rowHTML(m,a,i){
+  const tipo = m.tipo===1?'Só barema':'Com prova';
+  const vag = `${m.vagasRem+m.vagasNrem} vagas, ${m.vagasRem} rem.`;
+  const pts = a.b!=null ? `${fmt(a.b)}<small>${m.tipo===1?'de 100':'barema'}</small>` : '<span style="color:#9aa096">–</span>';
+  return `<div class="row" data-n="${m.nome}" aria-current="${st.sel===m.nome}" tabindex="0">
+    <div class="c-n"><div class="nm">${m.nome}</div><div class="meta">${tipo} · ${vag}</div>${m.dica?`<div class="tags">${tagHTML(m)}</div>`:''}</div>
+    <div class="c-i"><input class="inp" inputmode="decimal" aria-label="Sua nota em ${m.nome}" placeholder="nota" value="${st.notas[m.nome]??''}" data-nota="${m.nome}"></div>
+    <div class="pts">${pts}</div>
+    <div class="c-b">${regua(m,a)}</div>
+    <div class="vd"><span class="pill ${a.cls}">${a.txt}</span></div>
+  </div>`;
+}
+
+function filtradas(){
+  return M.filter(m=> st.filtro==='todas' ? true : st.filtro==='nota' ? num(st.notas[m.nome])!=null : m.tipo===+st.filtro);
+}
+
+function renderRows(){
+  const mediaV=num(st.media);
+  const list=filtradas();
+  document.getElementById('cnt').textContent=list.length;
+  const el=document.getElementById('rows');
+  const ord=[...list].sort((a,b)=>(a.periodo??99)-(b.periodo??99));
+  const grupos=[]; ord.forEach(m=>{ const g=m.periodo??0; if(!grupos.length||grupos.at(-1).g!==g) grupos.push({g,ms:[]}); grupos.at(-1).ms.push(m) });
+  const chev='<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const html=grupos.map(({g,ms})=>`<details class="grp" data-g="${g}" ${st.fechados[g]?'':'open'}><summary>${chev}${g?g+'º período':'Sem período fixo'} <span class="n">· ${ms.length}</span></summary><div class="gl">${ms.map((m,i)=>rowHTML(m,avaliar(m,st.ex,mediaV),i)).join('')}</div></details>`).join('');
+  el.innerHTML = list.length ? html
+    : '<p class="empty">Nenhuma matéria com nota ainda. Digite a nota da matéria na lista "Todas".</p>';
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.filtro));
+}
+
+function updateRow(nome){
+  const m=M.find(x=>x.nome===nome), a=avaliar(m,st.ex,num(st.media));
+  const r=document.querySelector(`.row[data-n="${CSS.escape(nome)}"]`); if(!r) return;
+  r.querySelector('.pts').innerHTML = a.b!=null ? `${fmt(a.b)}<small>${m.tipo===1?'de 100':'barema'}</small>` : '<span style="color:#9aa096">–</span>';
+  r.querySelector('.c-b').innerHTML = regua(m,a);
+  const p=r.querySelector('.pill'); p.className='pill '+a.cls; p.textContent=a.txt;
+}
+
+function renderExtras(){
+  document.getElementById('extras').innerHTML = EXTRAS.map(e=>{
+    const v=st.ex[e.k]||0;
+    const ctl = e.sw ? `<button class="sw" role="switch" aria-checked="${v>0}" data-sw="${e.k}" aria-label="${e.t}"></button>`
+      : `<div class="ctr"><button type="button" data-d="-1" data-k="${e.k}" ${v<=0?'disabled':''} aria-label="Menos ${e.t}">−</button><output class="num">${v}</output><button type="button" data-d="1" data-k="${e.k}" ${v>=e.max?'disabled':''} aria-label="Mais ${e.t}">+</button></div>`;
+    return `<div class="step"><div class="t">${e.t}<small>${fmt(e.pts)} pt${e.pts>1?'s':''} cada${e.h?' · '+e.h:''}${e.max>1?' · até '+e.max:''}</small></div>${ctl}</div>`;
+  }).join('');
+}
+
+function avaliarTodas(ex){ const mv=num(st.media); return M.map(m=>[m,avaliar(m,ex,mv)]) }
+
+function renderSummary(){ window.atualizarRetroCTA&&atualizarRetroCTA();
+  const mv=num(st.media), mp=mediaPts(mv), xp=extrasPts(st.ex);
+  document.getElementById('tMedia').innerHTML = mv==null?'–':`${fmt(mv)}<small>· ${mp} pts</small>`;
+  document.getElementById('tMediaCap').textContent = mv==null?'Preencha em Seus dados':`vale ${mp} de 20 no barema`;
+  document.getElementById('tExtras').innerHTML = `${fmt(xp)}<small>/40</small>`;
+  document.getElementById('extrasSum').textContent = `${fmt(xp)} / 40`;
+  const all=avaliarTodas(st.ex);
+  const com=all.filter(([,a])=>a.nivel>=0 || a.elim);
+  const entra=all.filter(([,a])=>a.nivel>=3);
+  document.getElementById('tNotas').textContent=com.length;
+  document.getElementById('tEntra').textContent= com.length? entra.length : '–';
+  document.getElementById('tEntraCap').textContent = com.length ? (entra.filter(([,a])=>a.nivel===4).length? `${entra.filter(([,a])=>a.nivel===4).length} delas como remunerada` : 'pelas notas de corte de 2025/2 e 2026/2') : 'digite ao menos uma nota';
+  // Saudação a partir dos dados
+  const rank=all.filter(([,a])=>a.nivel>=1).sort((x,y)=>y[1].nivel-x[1].nivel || (y[1].folga??-99)-(x[1].folga??-99));
+  const g=document.getElementById('greet'), s=document.getElementById('greetSub');
+  if(!rank.length){ g.textContent='Coloque suas notas e veja onde você entra.'; s.innerHTML='Monitoria FCMMG · Medicina. As notas de corte vêm dos resultados oficiais de 2025/2 e 2026/2, e o barema segue o edital 2026/2.'; return }
+  const [m1,a1]=rank[0], top2=rank.slice(0,2).map(([m])=>m.nome);
+  g.textContent = a1.nivel>=3 ? `Sua melhor aposta é ${m1.nome}.` : a1.nivel===2 ? `${m1.nome} está na briga.` : `Ainda falta um pouco em ${m1.nome}.`;
+  s.innerHTML = `Base fixa: <b>${mp??0}</b> da média + <b>${fmt(xp)}</b> de extras. ${top2.length>1?`Suas duas inscrições mais fortes seriam <b>${top2[0]}</b> e <b>${top2[1]}</b>.`:'Digite mais notas para comparar as duas inscrições que o edital permite.'}`;
+}
+
+function renderDetail(){
+  const el=document.getElementById('det');
+  const m=M.find(x=>x.nome===st.sel);
+  if(!m){ el.innerHTML='<div class="ph"><h2>Detalhe da matéria</h2></div><p class="empty">Toque numa matéria da lista para ver o seu barema parte por parte e as notas de corte de cada semestre.</p>'; return }
+  const a=avaliar(m,st.ex,num(st.media));
+  const brk = a.b!=null ? `<div class="break">
+    <div><span>Nota da matéria</span><b>${a.np}</b></div><div><span>Média global</span><b>${a.mp}</b></div>
+    <div><span>Extras</span><b>${fmt(a.xp)}</b></div><div><span>Barema</span><b>${fmt(a.b)}</b></div></div>` : '';
+  let lead;
+  if(a.elim) lead='Com nota abaixo de 75 você não pode se inscrever nesta monitoria.';
+  else if(a.b==null) lead='Digite sua nota nesta matéria para calcular o barema.';
+  else if(m.tipo===1) lead = a.hist.length ? `Aqui conta só o barema. Seu barema dá ${fmt(a.b)} pontos, contra um corte de ${fmt(a.hist.at(-1)[1].corteNrem??a.hist.at(-1)[1].corteRem)} em ${semLabel(a.hist.at(-1)[0])}.` : 'Sem semestre comparável nos resultados.';
+  else lead = a.hist.length ? `A nota final é barema + prova (até 200), e menos de 60 na prova desclassifica. Com ${fmt(a.b)} de barema, você precisaria de ${fmt(a.recente)} na prova para entrar pelo corte de 2026/2.` + (a.passa1===false?` Mas atenção: em 2026/1 só fez a prova quem tinha pelo menos ${fmt(m.etapa1_2026_1.corte)} de barema. Faltam ${fmt(m.etapa1_2026_1.corte-a.b)} pontos para chegar lá; o ideal é ficar alguns pontos acima disso, porque o corte muda a cada semestre.`:'') : 'Sem semestre comparável nos resultados.';
+  const rows = SEMS.map(s=>{const h=m.hist[s]; if(!h) return `<tr><td>${semLabel(s)}</td><td class="d">–</td><td class="d">–</td><td class="d">–</td><td class="d">–</td></tr>`;
+    const dif = h.tipo!==m.tipo ? ' <span class="chip">outro formato</span>' : '';
+    return `<tr><td>${semLabel(s)}${dif}</td><td>${h.corteRem!=null?fmt(h.corteRem):'<span class="d">–</span>'}</td><td>${h.corteNrem!=null?fmt(h.corteNrem):'<span class="d">–</span>'}</td><td>${fmt(h.topo)}</td><td>${h.inscritos}</td></tr>`}).join('');
+  const e1 = m.tipo===2 && m.etapa1_2026_1 ? `<p class="note">1ª etapa de 2026/1: barema mínimo para chegar à prova foi <b>${fmt(m.etapa1_2026_1.corte)}</b> (${m.porVaga} candidatos por vaga, ${m.etapa1_2026_1.inscritos} inscritos).</p>` : '';
+  const remP = m.tipo===2 && a.b!=null && a.hist && a.hist.length && a.hist.at(-1)[1].corteRem!=null ? Math.max(60,a.hist.at(-1)[1].corteRem-a.b) : null;
+  const prova = m.tipo===2 && a.precisa ? `<p class="note">Prova necessária para vaga não remunerada: ${a.hist.map(([s],i)=>`${fmt(a.precisa[i])} pelo corte de ${semLabel(s)}`).join(' · ')}.${remP!=null?` Para remunerada (corte de 2026/2): ${remP>100?'mais de 100, inviável':fmt(remP)}.`:''} Os traços na régua mostram isso; o traço claro é o mínimo de 60.</p>` : '';
+  el.innerHTML = `<div class="ph"><h2>Detalhe da matéria</h2><span class="sp"></span>${a.txt?`<span class="pill ${a.cls}">${a.txt}</span>`:''}</div>
+    <h3>${m.nome}</h3><p class="lead">${lead}</p>${m.dica?`<p class="dica"><b>Dica:</b> ${m.dica.txt}</p>`:''}${brk}
+    <table><thead><tr><th>Semestre</th><th>Corte rem.</th><th>Corte não rem.</th><th>Maior nota</th><th>Inscritos</th></tr></thead><tbody>${rows}</tbody></table>
+    ${e1}${prova}<p class="note">Vagas em 2026/2: ${m.vagasRem} remuneradas, ${m.vagasNrem} não remuneradas. ${m.tipo===1?'Notas de corte em pontos de barema (de 100).':'Notas de corte em barema + prova (de 200).'}</p>`;
+}
+
+function renderWhat(){
+  document.getElementById('whatToggles').innerHTML = WHAT.map(w=>{
+    const cur=st.ex[w.k]||0, e=EXTRAS.find(x=>x.k===w.k), cheio=cur>=e.max;
+    return `<div class="step"><div class="t">${w.t}<small>${cheio?'você já está no limite':'+'+fmt(w.d)+' pontos de barema'}</small></div><button class="sw" role="switch" aria-checked="${!!st.what[w.k]&&!cheio}" data-what="${w.k}" ${cheio?'disabled':''} aria-label="${w.t}"></button></div>`}).join('');
+  const sim={...st.ex}; let any=false;
+  for(const w of WHAT) if(st.what[w.k]){ const e=EXTRAS.find(x=>x.k===w.k); if((sim[w.k]||0)<e.max){sim[w.k]=(sim[w.k]||0)+1; any=true} }
+  const out=document.getElementById('whatOut');
+  if(!any){ out.innerHTML=''; return }
+  const now=avaliarTodas(st.ex), dep=avaliarTodas(sim);
+  const ch=now.map(([m,a],i)=>[m,a,dep[i][1]]).filter(([m,a,b])=>a.nivel>=1 && b.txt!==a.txt);
+  out.innerHTML = ch.length ? ch.map(([m,a,b])=>`<div class="chg"><span>${m.nome}</span><span><span class="pill ${a.cls}">${a.txt}</span> → <span class="pill ${b.cls}">${b.txt}</span></span></div>`).join('')
+    : `<p class="empty">${now.some(([,a])=>a.nivel>=1)?'Nenhuma das suas matérias com nota muda de situação com isso.':'Digite notas nas matérias para simular.'}</p>`;
+}
+
+
+function precisa(m,a){
+  if(a.elim) return 'Nota abaixo de 75: não pode se inscrever';
+  if(!a.hist||!a.hist.length) return 'Sem semestre comparável nos resultados';
+  if(m.tipo===1){
+    const cN=a.hist.map(([,h])=>h.corteNrem??h.corteRem), minN=Math.min(...cN), maxN=Math.max(...cN);
+    if(a.nivel===4) return 'Já passa do corte da vaga remunerada';
+    if(a.nivel===3) return `Passa os cortes de 2025/2 e 2026/2 (${fmt(minN)} e ${fmt(maxN)})`;
+    if(a.nivel===2) return `Corte entre ${fmt(minN)} e ${fmt(maxN)}: faltam até ${fmt(maxN-a.b)} pts para ficar seguro`;
+    return `+${fmt(minN-a.b)} pts de barema para alcançar o corte mais baixo (${fmt(minN)})`;
+  }
+  if(a.passa1===false) return `+${fmt(m.etapa1_2026_1.corte-a.b)} pts de barema para fazer a prova (mínimo de 2026/1: ${fmt(m.etapa1_2026_1.corte)})`;
+  if(a.pior>100) return `Precisaria de mais de 100 na prova com esse barema`;
+  const teto=m.dica?.provaTeto;
+  if(teto && a.pior>teto) return `Tirar ${fmt(a.pior)} na prova, mas normalmente ninguém passa de ${teto}: precisa de mais barema`;
+  return `Tirar ${fmt(a.pior)} ou mais na prova (mínimo para não ser desclassificado: 60)`;
+}
+function renderLog(){
+  const mv=num(st.media);
+  const all=M.map(m=>[m,avaliar(m,st.ex,mv)]).filter(([,a])=>a.nota!=null);
+  const ok=all.filter(([,a])=>!a.elim).sort((x,y)=>y[1].nivel-x[1].nivel||(y[1].folga??-99)-(x[1].folga??-99));
+  const out=all.filter(([,a])=>a.elim);
+  document.getElementById('logCnt').textContent=ok.length;
+  const el=document.getElementById('log');
+  if(!all.length){ el.innerHTML='<p class="empty">Digite suas notas na lista de matérias abaixo. Toda matéria com nota 75 ou mais aparece aqui, mesmo as que hoje ficariam abaixo do corte.</p>'; return }
+  const row=([m,a],cls)=>`<tr class="cl ${cls||''}" data-n="${m.nome}" tabindex="0"><td><span class="nm">${m.nome}</span>${m.dica?`<div class="tags">${tagHTML(m)}</div>`:''}</td><td class="c-per">${m.periodo?m.periodo+'º':'–'}</td><td class="c-fmt">${m.tipo===1?'Só barema':'Com prova'}</td><td class="r num">${a.b!=null?fmt(a.b):'–'}</td><td class="c-pre sub2">${precisa(m,a)}</td><td class="r"><span class="pill ${a.cls}">${a.txt}</span></td></tr>`;
+  el.innerHTML=`<table class="lg"><thead><tr><th>Matéria</th><th>Período</th><th>Formato</th><th class="r">Seu barema</th><th>O que precisa</th><th class="r">Situação</th></tr></thead><tbody>${ok.map(r=>row(r)).join('')}${out.map(r=>row(r,'out')).join('')}</tbody></table>`;
+}
+document.getElementById('log').addEventListener('click',e=>{ const t=e.target.closest('tr[data-n]'); if(!t) return; select(t.dataset.n); document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'}) });
+document.getElementById('log').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const t=e.target.closest('tr[data-n]'); if(t){ select(t.dataset.n); document.getElementById('det').scrollIntoView({block:'start'}) } } });
+function renderAll(){ renderSummary(); renderLog(); renderRows(); renderExtras(); renderDetail(); renderWhat() }
+function refreshComputed(){ renderSummary(); renderLog(); document.querySelectorAll('.row').forEach(r=>updateRow(r.dataset.n)); renderDetail(); renderWhat() }
+
+/* Eventos */
+document.getElementById('rows').addEventListener('input',e=>{
+  const n=e.target.dataset.nota; if(!n) return;
+  st.notas[n]=e.target.value.trim(); if(st.notas[n]==='') delete st.notas[n];
+  if(!st.sel) st.sel=n;
+  save(); updateRow(n); renderSummary(); renderLog(); renderDetail(); renderWhat();
+});
+document.getElementById('rows').addEventListener('click',e=>{
+  if(e.target.closest('input')) { const r=e.target.closest('.row'); if(r) select(r.dataset.n); return }
+  const r=e.target.closest('.row'); if(r) select(r.dataset.n);
+});
+document.getElementById('rows').addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.classList.contains('row')) select(e.target.dataset.n) });
+document.getElementById('rows').addEventListener('toggle',e=>{ const d=e.target; if(!d.classList||!d.classList.contains('grp')) return; st.fechados[d.dataset.g]=!d.open; save() },true);
+function select(n){ st.sel=n; save(); document.querySelectorAll('.row').forEach(r=>r.setAttribute('aria-current',r.dataset.n===n)); renderDetail() }
+document.querySelector('.seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; st.filtro=b.dataset.f; save(); renderRows() });
+document.getElementById('media').addEventListener('input',e=>{ st.media=e.target.value.trim(); save(); refreshComputed() });
+document.getElementById('periodo').addEventListener('input',e=>{ st.periodo=e.target.value.trim(); save() });
+document.getElementById('extras').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.sw){ st.ex[b.dataset.sw]=(st.ex[b.dataset.sw]||0)?0:1 }
+  else { const k=b.dataset.k, ex=EXTRAS.find(x=>x.k===k); st.ex[k]=Math.max(0,Math.min(ex.max,(st.ex[k]||0)+(+b.dataset.d))) }
+  save(); renderExtras(); refreshComputed();
+});
+document.getElementById('whatToggles').addEventListener('click',e=>{ const b=e.target.closest('[data-what]'); if(!b||b.disabled) return; st.what[b.dataset.what]=!st.what[b.dataset.what]; save(); renderWhat() });
+
+/* Importação: lê o texto copiado da página de notas do EduConnect */
+const normN = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+function lerEduConnect(txt){
+  const L=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const status=/^(conclu[ií]da|n[aã]o conclu[ií]da|pendente|cursando|em andamento|reprovad[ao]|aprovad[ao])$/i;
+  const out=[];
+  for(let i=1;i<L.length;i++){
+    if(!status.test(L[i])) continue;
+    const nome=L[i-1];
+    let nota=null, concl=/^conclu/i.test(L[i]);
+    for(let j=i+1;j<Math.min(L.length,i+8);j++){
+      if(status.test(L[j])) break;
+      const inl=L[j].match(/^nota\s*:?\s*([\d.,]+)$/i);
+      if(inl){ nota=num(inl[1]); break }
+      if(/^nota$/i.test(L[j])){ nota=num(L[j+1]); break }
+    }
+    out.push({nome, nota, concl});
+  }
+  return out;
+}
+document.getElementById('impAbrir').addEventListener('click',e=>{ const p=document.getElementById('imp'); p.hidden=!p.hidden; e.currentTarget.setAttribute('aria-expanded',!p.hidden); if(!p.hidden) document.getElementById('impTxt').focus() });
+document.getElementById('impX').addEventListener('click',()=>{ document.getElementById('imp').hidden=true; document.getElementById('impAbrir').setAttribute('aria-expanded','false') });
+document.getElementById('impOk').addEventListener('click',()=>{
+  const ta=document.getElementById('impTxt'), msg=document.getElementById('impMsg');
+  const lidas=lerEduConnect(ta.value);
+  if(!lidas.length){ msg.textContent='Não encontrei nenhuma disciplina nesse texto. Copie a página inteira do período, com os nomes e as notas.'; return }
+  const idx=Object.fromEntries(M.map(m=>[normN(m.nome),m.nome]));
+  let mon=0;
+  for(const d of lidas){ const k=idx[normN(d.nome)]; if(k && d.concl && d.nota!=null){ st.notas[k]=fmt(d.nota); mon++ } }
+  // média global: todas as disciplinas concluídas importadas até agora
+  st.todas=st.todas||{};
+  for(const d of lidas) if(d.concl && d.nota!=null) st.todas[normN(d.nome)]=d.nota;
+  const vals=Object.values(st.todas);
+  if(vals.length){ st.media=fmt(Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10); document.getElementById('media').value=st.media }
+  save(); ta.value='';
+  const semNota=lidas.filter(d=>!d.concl||d.nota==null).length;
+  msg.textContent=`Li ${lidas.length} disciplinas: ${mon} com monitoria receberam a nota${semNota?`, ${semNota} ainda sem nota ${semNota>1?'ficaram':'ficou'} de fora`:''}. A média global (${st.media}) foi calculada com as ${vals.length} disciplinas concluídas que você importou até agora.`;
+  renderAll();
+});
+let armado=null; document.getElementById('limpar').addEventListener('click',e=>{ const b=e.currentTarget; if(!armado){ b.textContent='Toque de novo para apagar'; armado=setTimeout(()=>{b.textContent='Limpar'; armado=null},3000); return } clearTimeout(armado); armado=null; b.textContent='Limpar'; try{localStorage.removeItem(KEY)}catch(e){} st=load(); st.notas={}; st.ex={}; st.what={}; st.media=''; st.periodo=''; st.sel=null; st.todas={}; document.getElementById('media').value=''; document.getElementById('periodo').value=''; renderAll() });
+
+document.getElementById('media').value=st.media; document.getElementById('periodo').value=st.periodo;
+
+/* ===== Retrospectiva: história em telas, montada com os dados de quem está usando ===== */
+{
+const rx=document.getElementById('rx'), stage=document.getElementById('rxStage'), barsEl=document.getElementById('rxBars');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TONS=['#0f3a35','#173f2c','#12333f','#2b2f1f','#0f3a35','#3a2a22','#14363a','#0f3a35'];
+const DUR=6500;
+let slides=[], cur=-1, anim=null, timer=null, lastFocus=null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words=(t,base=0)=>`<span class="rx-words">${t.split(' ').map((w,i)=>`<span style="--w:${i+base}">${esc(w)}</span>`).join(' ')}</span>`;
+
+function dados(){
+  const mv=num(st.media), mp=mediaPts(mv), xp=extrasPts(st.ex);
+  const all=M.map(m=>[m,avaliar(m,st.ex,mv)]).filter(([,a])=>a.nota!=null);
+  const ok=all.filter(([,a])=>!a.elim).sort((x,y)=>y[1].nivel-x[1].nivel||(y[1].folga??-99)-(x[1].folga??-99));
+  // melhor atividade a mais
+  let melhor=null;
+  for(const w of WHAT){ const e=EXTRAS.find(x=>x.k===w.k); if((st.ex[w.k]||0)>=e.max) continue;
+    const sim={...st.ex,[w.k]:(st.ex[w.k]||0)+1};
+    const sobe=ok.filter(([m,a])=>avaliar(m,sim,mv).nivel>a.nivel).length;
+    if(!melhor||sobe>melhor.sobe) melhor={w,sobe}; }
+  return {mv,mp,xp,all,ok,melhor};
+}
+function montar(){
+  const D=dados(), S=[];
+  S.push({tom:0, html:`<p class="rx-k a" style="--i:0">Monitoria FCMMG · Medicina</p><h2 class="rx-h">${words('Sua retrospectiva da monitoria')}</h2><p class="rx-p a" style="--i:5">Feita com as notas que você colocou e com as notas de corte de 2025/2 e 2026/2.</p>`});
+  if(D.mv!=null) S.push({tom:1, html:`<p class="rx-k a" style="--i:0">Sua média global</p><div class="rx-ringw a" style="--i:1"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-p="${D.mp/20}"/></svg><div class="mid"><b data-count="${D.mv}" data-dec="1">0</b><span>de 100</span></div></div><p class="rx-p a" style="--i:3">Ela vale <b>${D.mp} de 20</b> pontos no barema${D.mp<20?`. Com ${[70,75,80,90].find(f=>Math.floor(D.mv+.5)<f)} ou mais, sobe para ${mediaPts([70,75,80,90].find(f=>Math.floor(D.mv+.5)<f))}.`:', o máximo.'}</p>`});
+  const itens=EXTRAS.map(e=>({e,q:Math.min(st.ex[e.k]||0,e.max)})).filter(x=>x.q>0);
+  S.push({tom:2, html:`<p class="rx-k a" style="--i:0">Atividades extras</p><p class="rx-big a" style="--i:1"><span data-count="${D.xp}" data-dec="${Number.isInteger(D.xp)?0:1}">0</span><small>/40</small></p>${itens.length?`<div class="rx-bars2">${itens.map((x,i)=>`<div class="rx-br a" style="--i:${i+2}"><span>${esc(x.e.t)}</span><span class="num">+${fmt(x.q*x.e.pts)}</span><div class="t"><i style="--p:${(x.q*x.e.pts)/(x.e.max*x.e.pts)};--i:${i}"></i></div></div>`).join('')}</div>`:`<p class="rx-p a" style="--i:2">Nenhum extra marcado ainda. A CPA completa é o ponto mais fácil: <b>+2</b> sem sair de casa.</p>`}`});
+  S.push({tom:3, html:`<p class="rx-k a" style="--i:0">Monitorias em que você pode se inscrever</p><p class="rx-big a" style="--i:1"><span data-count="${D.ok.length}" data-dec="0">0</span></p><div class="rx-chips">${D.all.slice(0,14).map(([m,a],i)=>`<span class="rx-chip ${a.elim?'':'ok'}" style="--i:${i}">${esc(m.nome)}</span>`).join('')}</div><p class="rx-p a" style="--i:3">${D.all.length-D.ok.length?`${D.all.length-D.ok.length} ficaram de fora por nota abaixo de 75. `:''}O edital deixa você escolher até 2.</p>`});
+  if(D.ok.length){
+    const [m,a]=D.ok[0];
+    S.push({tom:4, html:`<p class="rx-k a" style="--i:0">Sua melhor aposta</p><h2 class="rx-h"><span class="rx-reveal">${esc(m.nome)}</span></h2><span class="rx-pill a ${a.nivel>=3?'':a.nivel===2?'warn':'bad'}" style="--i:4">${esc(a.txt)}</span><p class="rx-p a" style="--i:5">${esc(precisa(m,a))}.</p>${m.dica?`<p class="rx-p a" style="--i:6">${esc(m.dica.txt)}</p>`:''}`});
+  }
+  if(D.ok.length>1){
+    const [m,a]=D.ok.at(-1);
+    S.push({tom:5, html:`<p class="rx-k a" style="--i:0">O maior desafio</p><h2 class="rx-h"><span class="rx-reveal">${esc(m.nome)}</span></h2><span class="rx-pill a ${a.nivel>=3?'':a.nivel===2?'warn':'bad'}" style="--i:4">${esc(a.txt)}</span><p class="rx-p a" style="--i:5">${esc(precisa(m,a))}.</p>`});
+  }
+  if(D.melhor && D.melhor.sobe>0) S.push({tom:6, html:`<p class="rx-k a" style="--i:0">Seu próximo passo</p><h2 class="rx-h">${words(D.melhor.w.t.replace('+1 ','Mais 1 ').replace('Fazer a CPA','Fazer a CPA'))}</h2><p class="rx-p a" style="--i:5">Só isso já melhora sua situação em <b>${D.melhor.sobe} ${D.melhor.sobe>1?'matérias':'matéria'}</b>, com +${fmt(D.melhor.w.d)} pontos de barema.</p>`});
+  const top=D.ok.slice(0,2).map(([m])=>m.nome);
+  S.push({tom:7, final:true, html:`<p class="rx-k a" style="--i:0">Resumo</p><h2 class="rx-h">${words(top.length?'Suas duas inscrições':'Ainda faltam notas')}</h2><div class="rx-final a" style="--i:4"><div class="wide"><span>${top.length?'Mais fortes agora':'Digite as notas'}</span><b>${top.length?top.map(esc).join(' · '):'Coloque a nota de cada matéria'}</b></div><div><span>Média global</span><b>${D.mv!=null?fmt(D.mv):'–'}</b></div><div><span>Extras</span><b>${fmt(D.xp)}/40</b></div><div><span>Pode tentar</span><b>${D.ok.length}</b></div><div><span>Entraria hoje</span><b>${D.ok.filter(([,a])=>a.nivel>=3).length}</b></div></div><div class="rx-acts a" style="--i:5"><button type="button" data-act="again">Ver de novo</button><button type="button" class="g" data-act="link">Copiar link do site</button><button type="button" class="g" data-act="close">Fechar</button></div>`});
+  return S;
+}
+function countUp(el){
+  const to=+el.dataset.count, dec=+el.dataset.dec||0;
+  if(RM){ el.textContent=fmt(to,dec); return }
+  const t0=performance.now(), d=1500, ease=t=>1-Math.pow(1-t,4);
+  const step=n=>{ const p=Math.min(1,(n-t0-350)/d); el.textContent=fmt(to*ease(Math.max(0,p)),dec); if(p<1) requestAnimationFrame(step) };
+  requestAnimationFrame(step);
+}
+function confete(){
+  if(RM) return;
+  const cores=['#cdeee3','#9fe0cf','#f6e3b8','#f4cfc8','#eef5f0'], W=innerWidth, H=innerHeight;
+  for(let i=0;i<70;i++){
+    const c=document.createElement('i'); c.className='cf'; c.style.background=cores[i%cores.length]; rx.appendChild(c);
+    const x0=W/2+(Math.random()-.5)*80, y0=H*.62, ang=-Math.PI/2+(Math.random()-.5)*1.9, v=H*(.45+Math.random()*.45);
+    const x1=x0+Math.cos(ang)*v, y1=y0+Math.sin(ang)*v, rot=(Math.random()*900-450)|0;
+    c.animate([{transform:`translate(${x0}px,${y0}px) rotate(0deg)`,opacity:1},{transform:`translate(${x1}px,${y1}px) rotate(${rot/2}deg)`,opacity:1,offset:.45},{transform:`translate(${x1+(Math.random()-.5)*120}px,${H+40}px) rotate(${rot}deg)`,opacity:.9}],{duration:2200+Math.random()*1200,easing:'cubic-bezier(0.23,1,0.32,1)',delay:300+Math.random()*250}).onfinish=()=>c.remove();
+  }
+}
+function barra(i){
+  [...barsEl.children].forEach((b,j)=>{ b.classList.toggle('done',j<i); b.firstChild.getAnimations().forEach(a=>a.cancel()) });
+  if(anim) anim.cancel(); anim=null;
+  if(slides[i].final){ barsEl.children[i].classList.add('done'); return }
+  anim=barsEl.children[i].firstChild.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:DUR,easing:'linear',fill:'forwards'});
+  anim.onfinish=()=>ir(cur+1);
+}
+function ir(i){
+  if(i<0) i=0;
+  if(i>=slides.length) return;
+  const velho=stage.querySelector('.rx-s:not(.out)');
+  if(velho){ velho.classList.add('out'); velho.classList.remove('in'); setTimeout(()=>velho.remove(),340) }
+  cur=i; const sl=slides[i];
+  rx.style.setProperty('--rx-bg',TONS[sl.tom%TONS.length]);
+  rx.querySelectorAll('.rx-orbit').forEach(o=>{ o.style.setProperty('--rot',(i*47)+'deg'); o.style.setProperty('--sc',1+((i%3)-1)*.06) });
+  const el=document.createElement('div'); el.className='rx-s'; el.innerHTML=sl.html; stage.appendChild(el);
+  void el.offsetWidth;
+  requestAnimationFrame(()=>{ el.classList.add('in');
+    el.querySelectorAll('[data-count]').forEach(countUp);
+    el.querySelectorAll('circle.fg').forEach(c=>{ c.style.strokeDashoffset=326.7*(1-(+c.dataset.p)) });
+  });
+  document.getElementById('rxHint').style.opacity=sl.final?0:1;
+  document.getElementById('rxNext').style.display=sl.final?'none':''; rx.classList.toggle('is-final',!!sl.final);
+  barra(i);
+  if(sl.final) confete();
+}
+function abrir(){
+  slides=montar(); lastFocus=document.activeElement;
+  barsEl.innerHTML=slides.map(()=>'<span class="rx-bar"><i></i></span>').join('');
+  stage.innerHTML=''; rx.hidden=false; rx.classList.add('fade'); document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>rx.classList.remove('fade'));
+  ir(0); document.getElementById('rxX').focus();
+}
+function fechar(){
+  if(anim) anim.cancel(); rx.classList.add('fade');
+  setTimeout(()=>{ rx.hidden=true; stage.innerHTML=''; rx.querySelectorAll('.cf').forEach(c=>c.remove()); document.body.style.overflow=''; lastFocus&&lastFocus.focus() },260);
+}
+document.getElementById('retroGo').addEventListener('click',abrir);
+document.getElementById('rxX').addEventListener('click',fechar);
+document.getElementById('rxNext').addEventListener('click',()=>{ if(!segurou) ir(cur+1) });
+document.getElementById('rxPrev').addEventListener('click',()=>{ if(!segurou) ir(cur-1) });
+let segurouT=null, segurou=false;
+rx.addEventListener('pointerdown',e=>{ if(e.target.closest('button:not(.rx-nav)')) return; segurou=false; segurouT=setTimeout(()=>{ segurou=true; anim&&anim.pause() },220) });
+rx.addEventListener('pointerup',()=>{ clearTimeout(segurouT); if(segurou){ anim&&anim.play(); setTimeout(()=>segurou=false,0) } });
+rx.addEventListener('pointercancel',()=>{ clearTimeout(segurouT); anim&&anim.play(); segurou=false });
+document.addEventListener('keydown',e=>{ if(rx.hidden) return;
+  if(e.key==='Escape') fechar(); else if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); ir(cur+1) } else if(e.key==='ArrowLeft') ir(cur-1) });
+document.addEventListener('visibilitychange',()=>{ if(!anim) return; document.hidden?anim.pause():anim.play() });
+stage.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return;
+  if(b.dataset.act==='again') ir(0);
+  else if(b.dataset.act==='close') fechar();
+  else if(b.dataset.act==='link'){ const u=location.href.split('#')[0]; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{ b.textContent='Link copiado' }).catch(()=>{ b.textContent=u }) } });
+window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null); const b=document.getElementById('retroGo'); b.disabled=!tem; b.textContent=tem?'Ver retrospectiva':'Coloque uma nota para liberar' };
+}
+renderAll();
+</script>
+</body>
+</html>
