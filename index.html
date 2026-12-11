@@ -168,8 +168,13 @@ td.d{color:#9aa096}
 .imp{margin:-4px 0 16px}
 .ta{height:auto;min-height:120px;padding:10px;text-align:left;resize:vertical;line-height:1.4}
 .imp-a{display:flex;gap:8px;margin-top:8px}
-.btn-pri{background:var(--accent);color:var(--accent-ink)}
-.btn-pri:hover{background:#155a53}
+.btn.btn-pri{background:var(--accent);color:var(--accent-ink)}
+.btn.btn-pri:hover{background:#155a53}
+.btn.btn-pri:active{background:#11493f}
+.btn.btn-pri:disabled,.btn.btn-pri[aria-busy="true"]{background:var(--accent);color:var(--accent-ink);opacity:1;cursor:progress}
+.btn-pri[aria-busy="true"]::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gira 700ms linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.assina{display:block;margin-bottom:10px;font:400 20px/1.2 var(--serif);color:var(--ink)}
 .btn{border:0;border-radius:999px;height:34px;padding:0 14px;background:var(--surface-2);cursor:pointer;font-size:13px;transition:transform 120ms var(--ease-out),background-color 160ms ease}
 .btn:hover{background:var(--control)}
 .btn:active{transform:scale(.97)}
@@ -463,7 +468,7 @@ select.inp{text-align:left;padding-right:6px}
     <button class="retro-btn" id="retroGo" type="button">Ver retrospectiva</button>
   </section>
 
-  <footer>Os dados ficam só neste navegador. A estimativa usa as notas de corte do último selecionado de cada tipo de vaga. Nas matérias com prova, o corte da 1ª etapa vem do resultado de 2026/1. Quando a nota fica exatamente no corte, o desempate é o período e depois a idade. O edital não diz como arredonda a nota da matéria (89,5, por exemplo), então ela entra sem arredondar. Isto é uma previsão a partir de semestres anteriores, não um resultado oficial.</footer>
+  <footer><span class="assina">Feito por Vinícius Cabral</span>Os dados ficam só neste navegador. A estimativa usa as notas de corte do último selecionado de cada tipo de vaga. Nas matérias com prova, o corte da 1ª etapa vem do resultado de 2026/1. Quando a nota fica exatamente no corte, o desempate é o período e depois a idade. O edital não diz como arredonda a nota da matéria (89,5, por exemplo), então ela entra sem arredondar. Isto é uma previsão a partir de semestres anteriores, não um resultado oficial.</footer>
 </main>
 <nav class="tabbar" aria-label="Seções">
   <a href="#secDados" data-tab>Dados</a><a href="#secNotas" data-tab>Notas</a><a href="#logPanel" data-tab>Chances</a><a href="#secRetro" data-tab>Retro</a>
@@ -1941,7 +1946,7 @@ function montar(){
   }
   if(D.melhor && D.melhor.sobe>0) S.push({tom:6, html:`<p class="rx-k a" style="--i:0">Seu próximo passo</p><h2 class="rx-h">${words(D.melhor.w.t.replace('+1 ','Mais 1 ').replace('Fazer a CPA','Fazer a CPA'))}</h2><p class="rx-p a" style="--i:5">Só isso já melhora sua situação em <b>${D.melhor.sobe} ${D.melhor.sobe>1?'matérias':'matéria'}</b>, com +${fmt(D.melhor.w.d)} pontos de barema.</p>`});
   const top=D.ok.slice(0,2).map(([m])=>m.nome);
-  S.push({tom:7, final:true, html:`<p class="rx-k a" style="--i:0">Resumo</p><h2 class="rx-h">${words(top.length?'Suas duas inscrições':'Ainda faltam notas')}</h2><div class="rx-final a" style="--i:4"><div class="wide"><span>${top.length?'Mais fortes agora':'Digite as notas'}</span><b>${top.length?top.map(esc).join(' · '):'Coloque a nota de cada matéria'}</b></div><div><span>Média global</span><b>${D.mv!=null?fmt(D.mv):'–'}</b></div><div><span>Extras</span><b>${fmt(D.xp)}/40</b></div><div><span>Pode tentar</span><b>${D.ok.length}</b></div><div><span>Entraria hoje</span><b>${D.ok.filter(([,a])=>a.nivel>=3).length}</b></div></div><div class="rx-acts a" style="--i:5"><button type="button" data-act="again">Ver de novo</button><button type="button" class="g" data-act="link">Copiar link do site</button><button type="button" class="g" data-act="close">Fechar</button></div>`});
+  S.push({tom:7, final:true, html:`<p class="rx-k a" style="--i:0">Resumo</p><h2 class="rx-h">${words(top.length?'Suas duas inscrições':'Ainda faltam notas')}</h2><div class="rx-final a" style="--i:4"><div class="wide"><span>${top.length?'Mais fortes agora':'Digite as notas'}</span><b>${top.length?top.map(esc).join(' · '):'Coloque a nota de cada matéria'}</b></div><div><span>Média global</span><b>${D.mv!=null?fmt(D.mv):'–'}</b></div><div><span>Extras</span><b>${fmt(D.xp)}/40</b></div><div><span>Pode tentar</span><b>${D.ok.length}</b></div><div><span>Entraria hoje</span><b>${D.ok.filter(([,a])=>a.nivel>=3).length}</b></div></div><div class="rx-acts a" style="--i:5"><button type="button" data-act="again">Ver de novo</button><button type="button" class="g" data-act="link">Copiar link do site</button><button type="button" class="g" data-act="close">Fechar</button></div><p class="rx-k a" style="--i:6">Feito por Vinícius Cabral</p>`});
   return S;
 }
 function countUp(el){
@@ -2045,7 +2050,7 @@ function aplicarGrade(L){
     e.preventDefault();
     const u=document.getElementById('eduUser').value.trim(), p=document.getElementById('eduPass').value, b=document.getElementById('eduEntrar');
     if(!u||!p){ msg('Coloque o usuário e a senha do Portal do Aluno.'); return }
-    b.disabled=true; b.textContent='Entrando no portal…'; msg('');
+    b.disabled=true; b.setAttribute('aria-busy','true'); b.textContent='Entrando no portal…'; msg('');
     try{
       const r=await fetch(EDU_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:u,password:p})});
       const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
@@ -2053,7 +2058,7 @@ function aplicarGrade(L){
       document.getElementById('eduPass').value='';
       msg(aplicarGrade(j.lista).msg);
     }catch(_){ msg('Não consegui falar com o servidor agora. Tente de novo ou use o favorito.') }
-    finally{ b.disabled=false; b.textContent='Entrar e puxar minhas notas' }
+    finally{ b.disabled=false; b.removeAttribute('aria-busy'); b.textContent='Entrar e puxar minhas notas' }
   });
   // favorito: roda dentro do portal já logado e pede a grade à própria API do portal
   const alvo=location.href.split('#')[0];
