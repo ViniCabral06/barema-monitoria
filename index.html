@@ -458,6 +458,62 @@ header{margin-bottom:28px}
 @media (min-width:861px){#extras{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
 @media (max-width:860px){.atalhos{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.tabs-top{display:none}.atalho b{font-size:19px}}
+
+/* ===== Contato ===== */
+.contato{margin-top:calc(var(--gap)*2);background:#123f39;color:#eaf5f1;border-radius:var(--radius-card);padding:28px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.contato h2{font:400 34px/1.1 var(--serif);margin-bottom:8px}
+.contato p{color:#b7cfc7;max-width:58ch;line-height:1.5}
+.ct-a{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.ct-btn{height:46px;padding:0 24px;border-radius:999px;background:#cdeee3;color:#0d332e;font:600 15px var(--sans);display:inline-flex;align-items:center;text-decoration:none;transition:transform 120ms var(--ease-out),background-color 160ms ease}
+.ct-btn:hover{background:#e2f7ef}.ct-btn:active{transform:scale(.97)}
+.ct-mail{font-size:13px;color:#b7cfc7;user-select:all}
+@media (max-width:640px){.contato{grid-template-columns:1fr;padding:22px}.contato h2{font-size:28px}.ct-a{align-items:stretch}.ct-btn{justify-content:center}.ct-mail{text-align:center}}
+/* ===== Extras em destaque ===== */
+#exPanel{background:#e3efe9}
+.ex-call{background:#123f39;color:#eaf5f1;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px}
+.ex-call b{font:400 22px/1.2 var(--serif)}
+.ex-call span{font-size:13.5px;color:#b7cfc7}
+#exPanel .step{background:var(--surface);border-radius:14px;padding:10px 12px;margin-bottom:8px;border:0}
+#exPanel .step.tem{box-shadow:inset 0 0 0 2px var(--accent)}
+.ex-imp{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.ex-pts{font:600 12px var(--sans);color:#fff;background:var(--accent);border-radius:999px;padding:2px 8px}
+.ex-sobe{font:500 12px var(--sans);color:var(--accent);background:#d8eee6;border-radius:999px;padding:2px 8px}
+.ex-max{font:500 12px var(--sans);color:var(--muted)}
+/* ===== Café ===== */
+.cafe-fab{position:fixed;right:20px;bottom:20px;z-index:35;width:56px;height:56px;border-radius:50%;border:0;background:#123f39;font-size:26px;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px rgba(13,51,46,.28);transition:transform 160ms var(--ease-out)}
+.cafe-fab:hover{transform:scale(1.06) rotate(-6deg)}.cafe-fab:active{transform:scale(.94)}
+.cafe-fab span{display:block;animation:fab 3.2s ease-in-out infinite}
+@keyframes fab{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-14deg)}90%{transform:rotate(12deg)}95%{transform:rotate(-6deg)}}
+@media (max-width:640px){.cafe-fab{bottom:calc(84px + env(safe-area-inset-bottom));right:14px;width:50px;height:50px;font-size:23px}}
+.cafe{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px}
+.cafe[hidden]{display:none}
+.cafe-bg{position:absolute;inset:0;background:rgba(8,30,27,.55);animation:fadeIn 220ms ease-out}
+.cafe-box{position:relative;width:min(400px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);border-radius:28px;padding:26px 24px 22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.3);animation:boxIn 420ms cubic-bezier(.23,1,.32,1)}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes boxIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.cafe-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:var(--surface-2);font-size:20px;cursor:pointer}
+.cafe-cup{position:relative;border:0;background:none;cursor:pointer;width:110px;height:110px;margin:4px auto 0;display:block;touch-action:manipulation}
+.cafe-cup .cup{display:block;font-size:76px;line-height:110px;transform-origin:50% 80%;animation:bob 2.6s ease-in-out infinite;transition:transform 300ms var(--ease-out)}
+.cafe-cup:active .cup{animation:none;transform:scale(.9)}
+.cafe-cup.gole .cup{animation:gole 520ms cubic-bezier(.23,1,.32,1)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes gole{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(-12deg)}60%{transform:scale(.95) rotate(8deg)}100%{transform:scale(1)}}
+.steam{position:absolute;left:50%;top:-6px;width:60px;height:46px;margin-left:-30px;pointer-events:none}
+.steam i{position:absolute;bottom:0;width:8px;height:30px;border-radius:8px;background:rgba(27,110,102,.28);filter:blur(3px);animation:vapor 2.4s ease-out infinite}
+.steam i:nth-child(1){left:12px;animation-delay:0s}.steam i:nth-child(2){left:26px;animation-delay:.7s}.steam i:nth-child(3){left:40px;animation-delay:1.4s}
+@keyframes vapor{0%{opacity:0;transform:translateY(14px) scaleY(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-26px) translateX(6px) scaleY(1.2)}}
+.cafe-hint{font-size:12px;color:var(--muted);margin-top:-4px;min-height:16px}
+.cafe-box h2{font:400 30px/1.1 var(--serif);margin-top:6px}
+.cafe-p{color:var(--muted);margin:8px auto 14px;max-width:32ch;line-height:1.45}
+.cafe-qr{width:200px;height:200px;margin:0 auto;background:#fff;border-radius:16px;padding:10px;display:grid;place-items:center}
+.cafe-qr img,.cafe-qr svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+.cafe-s{font-size:12px;color:var(--muted);margin-top:8px}
+.cafe-copy{margin-top:8px}
+.cafe-fab[hidden]{display:none}
+.cafe-a{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.voa{position:fixed;z-index:70;pointer-events:none;font-size:24px;animation:voa 1100ms cubic-bezier(.23,1,.32,1) forwards}
+@keyframes voa{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-120px) scale(1.2) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.cafe-cup .cup,.steam i,.cafe-fab span{animation:none!important}.voa{display:none}}
 </style>
 </head>
 <body>
@@ -469,12 +525,6 @@ header{margin-bottom:28px}
     <nav class="tabs-top" aria-label="Seções"><a href="#inicio" data-v="inicio">Início</a><a href="#chances" data-v="chances">Onde você entra</a><a href="#media" data-v="media">Média</a><a href="#materias" data-v="materias">Matérias</a><a href="#retro" data-v="retro">Retrospectiva</a></nav>
   </header>
   <div class="view" data-view="inicio">
-  <section class="grid" aria-label="Resumo">
-    <div class="tile s3"><span class="lbl">Média global</span><span class="val num" id="tMedia">–</span><span class="cap" id="tMediaCap">Preencha em Seus dados</span></div>
-    <div class="tile s3"><span class="lbl">Atividades extras</span><span class="val num" id="tExtras">0<small>/40</small></span><span class="cap" id="tExtrasCap">IC, extensão, artigos, CPA…</span></div>
-    <div class="tile s3"><span class="lbl">Matérias em que você entraria</span><span class="val num" id="tEntra">–</span><span class="cap" id="tEntraCap">pelos cortes de 2026/2</span></div>
-    <div class="tile s3"><span class="lbl">Matérias com nota</span><span class="val num" id="tNotas">0</span><span class="cap">dá para se inscrever em até 2</span></div>
-  </section>
   <section class="panel" id="secDados" aria-labelledby="dadosT">
     <div class="ph"><h2 id="dadosT">Seus dados</h2><span class="sp"></span><button class="btn btn-sm" id="limpar" type="button">Limpar</button></div>
     <div class="dados">
@@ -518,8 +568,15 @@ header{margin-bottom:28px}
   </section>
     <section class="panel fold" id="exPanel" style="margin-top:var(--gap)">
       <div class="ph"><h2>O que você já fez que pontua</h2><span class="sp"></span><b class="num" id="extrasSum">0 / 40</b></div>
+      <div class="ex-call"><b>Até 40 pontos, o dobro do que a média global vale.</b><span>Marque o que você já fez. Muita gente esquece a CPA e os cursos online, que são os pontos mais fáceis.</span></div>
       <div id="extras"></div>
     </section>
+  <section class="grid" aria-label="Resumo" style="margin-top:var(--gap)">
+    <div class="tile s3"><span class="lbl">Média global</span><span class="val num" id="tMedia">–</span><span class="cap" id="tMediaCap">Preencha em Seus dados</span></div>
+    <div class="tile s3"><span class="lbl">Atividades extras</span><span class="val num" id="tExtras">0<small>/40</small></span><span class="cap" id="tExtrasCap">IC, extensão, artigos, CPA…</span></div>
+    <div class="tile s3"><span class="lbl">Matérias em que você entraria</span><span class="val num" id="tEntra">–</span><span class="cap" id="tEntraCap">pelos cortes de 2026/2</span></div>
+    <div class="tile s3"><span class="lbl">Matérias com nota</span><span class="val num" id="tNotas">0</span><span class="cap">dá para se inscrever em até 2</span></div>
+  </section>
   <section class="atalhos" aria-label="Ferramentas" style="margin-top:var(--gap)">
     <a class="atalho" href="#chances"><b>Onde você entra</b><span>Matérias, favoritas e o plano para cada uma</span></a>
     <a class="atalho" href="#media"><b>Simulador da média</b><span>Quanto tirar em cada período para chegar a 90</span></a>
@@ -584,6 +641,17 @@ header{margin-bottom:28px}
   </section>
   </div>
 
+  <section class="contato" aria-labelledby="ctT">
+    <div class="ct-txt">
+      <h2 id="ctT">Precisa de um site?</h2>
+      <p>Eu faço sites e aplicativos web como este: rápidos, bonitos e sob medida. Para consultório, clínica, liga acadêmica, evento ou o seu negócio. Me conta a ideia que eu te ajudo a tirar do papel.</p>
+    </div>
+    <div class="ct-a">
+      <a class="ct-btn" href="mailto:vinicabral89@gmail.com?subject=Quero%20um%20site">Falar comigo</a>
+      <span class="ct-mail">vinicabral89@gmail.com</span>
+    </div>
+  </section>
+
   <footer><span class="assina">Feito por Vinícius Cabral</span>
     <details class="fine"><summary>Como a conta é feita</summary>
       <ul>
@@ -597,6 +665,24 @@ header{margin-bottom:28px}
     </details>
   </footer>
 </main>
+<button class="cafe-fab" id="cafeFab" type="button" aria-label="Apoiar com um café"><span aria-hidden="true">☕</span></button>
+<div class="cafe" id="cafe" hidden>
+  <div class="cafe-bg" data-cafe-x></div>
+  <div class="cafe-box" role="dialog" aria-modal="true" aria-labelledby="cafeT">
+    <button class="cafe-x" type="button" data-cafe-x aria-label="Fechar">×</button>
+    <button class="cafe-cup" id="cafeCup" type="button" aria-label="Tocar no café">
+      <span class="steam" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="cup" aria-hidden="true">☕</span>
+    </button>
+    <p class="cafe-hint" id="cafeHint">toca no café</p>
+    <h2 id="cafeT">Gostou do site?</h2>
+    <p class="cafe-p">Se ele te ajudou e você quiser apoiar com um café, isso melhoraria muito o meu dia.</p>
+    <div class="cafe-qr" id="cafeQR"></div>
+    <p class="cafe-s">Leia com o app do banco, ou copie o código</p>
+    <button class="btn cafe-copy" type="button" id="cafeCopy">Copiar Pix copia e cola</button>
+    <div class="cafe-a"><button class="btn btn-pri" type="button" id="cafeJa">Já mandei, valeu!</button><button class="btn" type="button" data-cafe-x>Agora não</button></div>
+  </div>
+</div>
 <nav class="tabbar" aria-label="Seções"><a href="#inicio" data-v="inicio">Início</a><a href="#chances" data-v="chances">Chances</a><a href="#media" data-v="media">Média</a><a href="#materias" data-v="materias">Matérias</a><a href="#retro" data-v="retro">Retro</a></nav>
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="rx" id="rx" role="dialog" aria-modal="true" aria-label="Retrospectiva da monitoria" hidden>
@@ -1857,11 +1943,15 @@ function updateRow(nome){
 }
 
 function renderExtras(){
+  const base=M.map(m=>[m,avaliar(m,st.ex,num(st.media))]).filter(([,a])=>a.nota!=null&&!a.elim);
   document.getElementById('extras').innerHTML = EXTRAS.map(e=>{
     const v=st.ex[e.k]||0;
     const ctl = e.sw ? `<button class="sw" role="switch" aria-checked="${v>0}" data-sw="${e.k}" aria-label="${e.t}"></button>`
       : `<div class="ctr"><button type="button" data-d="-1" data-k="${e.k}" ${v<=0?'disabled':''} aria-label="Menos ${e.t}">−</button><output class="num">${v}</output><button type="button" data-d="1" data-k="${e.k}" ${v>=e.max?'disabled':''} aria-label="Mais ${e.t}">+</button></div>`;
-    return `<div class="step"><div class="t">${e.t}<small>${fmt(e.pts)} pt${e.pts>1?'s':''} cada${e.h?' · '+e.h:''}${e.max>1?' · até '+e.max:''}</small></div>${ctl}</div>`;
+    const pode=v<e.max; let sobe=0;
+    if(pode && base.length){ const sim={...st.ex,[e.k]:v+1}, mv=num(st.media); base.forEach(([m,a])=>{ const b=avaliar(m,sim,mv); if(b.nivel>a.nivel) sobe++ }) }
+    const imp=pode?`<span class="ex-pts">+${fmt(e.pts)}</span>${sobe?`<span class="ex-sobe">melhora ${sobe} matéria${sobe>1?'s':''}</span>`:''}`:'<span class="ex-max">no máximo</span>';
+    return `<div class="step${v>0?' tem':''}"><div class="t">${e.t}<small>${e.h?e.h:''}${e.max>1?(e.h?' · ':'')+'até '+e.max:''}</small><span class="ex-imp">${imp}</span></div>${ctl}</div>`;
   }).join('');
 }
 
@@ -2189,7 +2279,7 @@ function aplicarGrade(L,atual){
       const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
       if(!r.ok||j.erro){ msg(j.erro||'Não consegui entrar. Confira usuário e senha.'); return }
       document.getElementById('eduPass').value='';
-      msg(aplicarGrade(j.lista,j.atual).msg);
+      { const r=aplicarGrade(j.lista,j.atual); msg(r.msg); r.ok&&window.cafeDepoisDeImportar&&cafeDepoisDeImportar() }
     }catch(_){ msg('Não consegui falar com o servidor agora. Tente de novo ou use o favorito.') }
     finally{ b.disabled=false; b.removeAttribute('aria-busy'); b.textContent='Entrar e puxar minhas notas' }
   });
@@ -2210,7 +2300,7 @@ function aplicarGrade(L,atual){
     if(d.tipo==='edu-grade'&&Array.isArray(d.lista)&&d.lista.length<5000) r=aplicarGrade(d.lista,Array.isArray(d.atual)?d.atual:[]);
     else if(d.tipo==='educonnect'&&typeof d.texto==='string'&&d.texto.length<2e6){ const x=importarTexto(d.texto); r={ok:x.ok,msg:x.msg} }
     else return;
-    msg(r.msg); irPara('inicio');
+    msg(r.msg); irPara('inicio'); r.ok&&window.cafeDepoisDeImportar&&cafeDepoisDeImportar();
     document.getElementById('secDados').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
   if(location.hash==='#edu') history.replaceState(null,'',location.pathname);
@@ -2409,6 +2499,40 @@ addEventListener('hashchange',()=>irPara(location.hash.slice(1),true));
 document.addEventListener('click',e=>{ const a=e.target.closest('a[data-v], a.atalho'); if(!a) return; e.preventDefault(); const v=a.getAttribute('href').slice(1); if(location.hash.slice(1)!==v) history.pushState(null,'','#'+v); irPara(v,true) });
 addEventListener('popstate',()=>irPara(location.hash.slice(1),true));
 irPara(location.hash.slice(1));
+/* ===== Café: pop-up de apoio ===== */
+{
+  // código Pix copia e cola do Vinícius e o QR dele (SVG). Sem código, o café não aparece.
+  const PIX='', PIX_SVG='';
+  if(!PIX){ document.getElementById('cafeFab').hidden=true }
+  else {
+  document.getElementById('cafeQR').innerHTML=PIX_SVG;
+  document.getElementById('cafeCopy').addEventListener('click',async e=>{ const b=e.currentTarget; try{ await navigator.clipboard.writeText(PIX) }catch(_){ const t=document.createElement('textarea'); t.value=PIX; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove() } b.textContent='Copiado!'; setTimeout(()=>b.textContent='Copiar Pix copia e cola',1600) });
+  const K='barema-cafe', box=document.getElementById('cafe'), cup=document.getElementById('cafeCup'), hint=document.getElementById('cafeHint');
+  const info=()=>{ try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(_){return {}} };
+  const guarda=o=>{ try{localStorage.setItem(K,JSON.stringify({...info(),...o}))}catch(_){} };
+  let antes=null, goles=0;
+  const FRASES=['hmm, que cheiro bom','mais um gole…','agora sim acordei','isso aí é café de plantão','valeu demais!'];
+  function abrir(){ if(!box.hidden) return; antes=document.activeElement; box.hidden=false; goles=0; hint.textContent='toca no café'; guarda({visto:Date.now()}); setTimeout(()=>cup.focus(),50) }
+  function fechar(){ box.hidden=true; antes&&antes.focus&&antes.focus() }
+  window.abrirCafe=abrir;
+  document.getElementById('cafeFab').addEventListener('click',abrir);
+  box.addEventListener('click',e=>{ if(e.target.closest('[data-cafe-x]')) fechar() });
+  document.getElementById('cafeJa').addEventListener('click',()=>{ guarda({apoiou:Date.now()}); for(let i=0;i<10;i++) setTimeout(()=>voar(cup,'💚'),i*60); setTimeout(fechar,700) });
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&!box.hidden) fechar() });
+  function voar(el,ch){ const r=el.getBoundingClientRect(), v=document.createElement('span'); v.className='voa'; v.textContent=ch;
+    v.style.left=(r.left+r.width/2-12+(Math.random()*40-20))+'px'; v.style.top=(r.top+r.height/3)+'px'; v.style.setProperty('--dx',(Math.random()*120-60)+'px'); v.style.setProperty('--r',(Math.random()*60-30)+'deg');
+    document.body.appendChild(v); setTimeout(()=>v.remove(),1200) }
+  cup.addEventListener('click',()=>{ goles++; cup.classList.remove('gole'); void cup.offsetWidth; cup.classList.add('gole');
+    ['☕','💛','✨','🤎'].slice(0,2+Math.min(goles,2)).forEach((c,i)=>setTimeout(()=>voar(cup,c),i*70)); hint.textContent=FRASES[Math.min(goles-1,FRASES.length-1)] });
+  // o café segue o ponteiro de leve
+  box.addEventListener('pointermove',e=>{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r=cup.getBoundingClientRect(); const dx=(e.clientX-(r.left+r.width/2))/r.width; cup.style.transform=`rotate(${Math.max(-12,Math.min(12,dx*8))}deg)` });
+  // quando mostrar sozinho: depois de usar o site um pouco, no máximo a cada 3 dias, e não se a pessoa já apoiou nas últimas 2 semanas
+  const DIA=864e5, i=info();
+  const pode=()=>{ const x=info(); return !(x.visto&&Date.now()-x.visto<3*DIA) && !(x.apoiou&&Date.now()-x.apoiou<14*DIA) };
+  if(pode()){ let ativo=0, t=null; const tick=()=>{ if(document.visibilityState==='visible') ativo+=5; if(ativo>=60&&pode()){ clearInterval(t); abrir() } }; t=setInterval(tick,5000);
+    window.cafeDepoisDeImportar=()=>{ if(pode()) setTimeout(()=>{ if(pode()) { clearInterval(t); abrir() } },9000) } }
+  }
+}
 /* ===== Outra aba mudou os dados (ex.: o favorito do EduConnect abriu o site em outra aba) ===== */
 addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ st=Object.assign(st,JSON.parse(e.newValue)); document.getElementById('media').value=st.media||''; document.getElementById('pc').value=perConcl()??''; renderAll() }catch(_){} });
 renderAll();
