@@ -350,6 +350,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
 .mp-o p+p{margin-top:6px}
 .mp-o b{font-variant-numeric:tabular-nums}
 .mp-o .no{color:var(--muted)}
+select.inp{text-align:left;padding-right:6px}
 </style>
 </head>
 <body>
@@ -412,15 +413,11 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
       </div>
       <div class="two">
         <div class="f"><label for="media">Média global</label><input class="inp" id="media" inputmode="decimal" placeholder="ex. 86,4"></div>
-        <div class="f"><label for="periodo">Período</label><input class="inp" id="periodo" inputmode="numeric" placeholder="ex. 4"></div>
+        <div class="f"><label for="pc">Concluí até o</label><select class="inp" id="pc"><option value="">escolha</option><option value="1">1º período</option><option value="2">2º período</option><option value="3">3º período</option><option value="4">4º período</option><option value="5">5º período</option><option value="6">6º período</option><option value="7">7º período</option><option value="8">8º período</option><option value="9">9º período</option><option value="10">10º período</option><option value="11">11º período</option><option value="12">12º período</option></select></div>
       </div>
       <p class="f h" style="margin-top:-6px">A média é arredondada: 89,5 vira 90. O período desempata quando a nota é igual.</p>
       <div class="mp" id="mp">
         <h3>Como sua média pode mudar</h3>
-        <div class="two">
-          <div class="f"><label for="nConcl">Disciplinas concluídas</label><input class="inp" id="nConcl" inputmode="numeric"></div>
-          <div class="f"><label for="kPer">Disciplinas no período</label><input class="inp" id="kPer" inputmode="numeric"></div>
-        </div>
         <label class="mp-l" for="mpX">Se sua média no próximo período for <b id="mpXv">92</b></label>
         <input type="range" id="mpX" min="70" max="100" step="1" value="92">
         <div id="mpOut" class="mp-o"></div>
@@ -1597,15 +1594,13 @@ const fmt = (n,d) => n==null?'–':n.toLocaleString('pt-BR',{minimumFractionDigi
    de cada disciplina antiga, então quanto mais disciplinas você já tem, menos a média se mexe. */
 // Disciplinas de cada período da Medicina FCMMG (do 1º ao 12º), pela grade do EduConnect.
 const DISC_POR_PER=[12,10,11,11,9,8,9,8,2,2,2,2];
+function perConcl(){ const pc=num(st.pc); if(pc!=null) return Math.round(pc); const p=num(st.periodo); return p!=null?Math.max(0,Math.round(p)-1):null }
 function baseMedia(){
-  const mv=num(st.media); if(mv==null) return null;
-  const imp=Object.keys(st.todas||{}).length, per=Math.round(num(st.periodo)||0);
-  const antes=per>1?DISC_POR_PER.slice(0,per-1).reduce((x,y)=>x+y,0):null;
-  const n=num(st.nConcl)||imp||antes;
-  if(!n) return null;
-  // períodos que vêm pela frente: o atual e os seguintes
-  const seq=num(st.kPer)?[num(st.kPer),num(st.kPer)]:per>=1?[DISC_POR_PER[per-1]??2,DISC_POR_PER[per]??2]:[9,9];
-  return {mv,n,k:seq[0],seq,per,fonte:num(st.nConcl)?'digitado':imp?'importado':`do 1º ao ${per-1}º período`};
+  const mv=num(st.media), pc=perConcl(); if(mv==null||!pc) return null;
+  const n=DISC_POR_PER.slice(0,pc).reduce((x,y)=>x+y,0);
+  const seq=[DISC_POR_PER[pc]??0,DISC_POR_PER[pc+1]??0];
+  if(!seq[0]) return null;
+  return {mv,n,k:seq[0],seq,pc};
 }
 function kk(b,periodos){ return b.seq.slice(0,periodos).reduce((x,y)=>x+y,0) }
 function projetar(X,periodos=1){ const b=baseMedia(); if(!b) return null; const q=kk(b,periodos); return (b.mv*b.n+X*q)/(b.n+q) }
@@ -1831,7 +1826,7 @@ document.getElementById('rows').addEventListener('toggle',e=>{ const d=e.target;
 function select(n){ st.sel=n; save(); document.querySelectorAll('.row').forEach(r=>r.setAttribute('aria-current',r.dataset.n===n)); renderDetail(); window.abrirFolha&&abrirFolha() }
 document.querySelector('.seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; st.filtro=b.dataset.f; save(); renderRows() });
 document.getElementById('media').addEventListener('input',e=>{ st.media=e.target.value.trim(); save(); refreshComputed() });
-document.getElementById('periodo').addEventListener('input',e=>{ st.periodo=e.target.value.trim(); save() });
+document.getElementById('pc').addEventListener('change',e=>{ st.pc=e.target.value; st.periodo=e.target.value?String(+e.target.value+1):''; save(); renderAll() });
 document.getElementById('extras').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.sw){ st.ex[b.dataset.sw]=(st.ex[b.dataset.sw]||0)?0:1 }
@@ -1885,7 +1880,7 @@ document.getElementById('impOk').addEventListener('click',()=>{
 });
 let armado=null; document.getElementById('limpar').addEventListener('click',e=>{ const b=e.currentTarget; if(!armado){ b.textContent='Toque de novo para apagar'; armado=setTimeout(()=>{b.textContent='Limpar'; armado=null},3000); return } clearTimeout(armado); armado=null; b.textContent='Limpar'; try{localStorage.removeItem(KEY)}catch(e){} st=load(); st.notas={}; st.ex={}; st.what={}; st.media=''; st.periodo=''; st.sel=null; st.todas={}; document.getElementById('media').value=''; document.getElementById('periodo').value=''; renderAll() });
 
-document.getElementById('media').value=st.media; document.getElementById('periodo').value=st.periodo;
+document.getElementById('media').value=st.media; document.getElementById('pc').value=perConcl()??'';
 
 /* ===== Retrospectiva: história em telas, montada com os dados de quem está usando ===== */
 {
@@ -2133,14 +2128,12 @@ window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null);
 
 /* ===== Projeção da média ===== */
 {
-  const nI=document.getElementById('nConcl'), kI=document.getElementById('kPer'), x=document.getElementById('mpX');
+  const x=document.getElementById('mpX');
   const f1=v=>fmt(Math.round(v*10)/10);
   window.renderMP=()=>{
     const b=baseMedia(), out=document.getElementById('mpOut');
-    nI.placeholder=b?String(b.n):'ex. 40'; kI.placeholder=b?String(b.k):'ex. 7';
-    if(document.activeElement!==nI) nI.value=st.nConcl||''; if(document.activeElement!==kI) kI.value=st.kPer||'';
     document.getElementById('mpXv').textContent=x.value;
-    if(!b){ out.innerHTML='<p class="no">Coloque a média global e o período (ou importe do EduConnect) para ver a projeção.</p>'; return }
+    if(!b){ out.innerHTML='<p class="no">Coloque a média global e até que período você já concluiu para ver a projeção.</p>'; return }
     const X=+x.value, p1=projetar(X,1), p2=projetar(X,2);
     const L=[`<p>Depois de 1 período (${b.seq[0]} disciplinas): <b>${f1(b.mv)} → ${f1(p1)}</b> (${p1>=b.mv?'+':''}${f1(p1-b.mv)}), vale ${mediaPts(p1)} de 20 no barema.</p>`,
              `<p>Depois de 2 períodos (+${b.seq[1]}): <b>${f1(p2)}</b>, vale ${mediaPts(p2)} de 20.</p>`];
@@ -2149,11 +2142,9 @@ window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null);
       L.push(r1<=100?`<p>Para chegar a ${alvo} (+${mediaPts(alvo)-mediaPts(b.mv)} no barema) no próximo edital, precisa de média <b>${f1(Math.max(r1,0))}</b> no próximo período${r1>95?', o que é quase impossível':''}.</p>`
         : r2<=100?`<p>Chegar a ${alvo} em 1 período é impossível. Em 2 períodos, precisa de média <b>${f1(r2)}</b> nos dois.</p>`
         : `<p class="no">Chegar a ${alvo} não é possível nos próximos 2 períodos, nem tirando 100 em tudo.</p>`) }
-    L.push(`<p class="no">Conta feita com ${b.n} disciplinas concluídas (${b.fonte}), ${b.seq[0]} no próximo período e ${b.seq[1]} no seguinte, como média simples das notas. A média que vale para este edital é a de agora.</p>`);
+    L.push(`<p class="no">Do 1º ao ${b.pc}º período são ${b.n} disciplinas. O ${b.pc+1}º tem ${b.seq[0]}${b.seq[1]?` e o ${b.pc+2}º tem ${b.seq[1]}`:''}. A média que vale para este edital é a de agora.</p>`);
     out.innerHTML=L.join('');
   };
-  nI.addEventListener('input',()=>{ st.nConcl=nI.value.trim(); save(); renderMP() });
-  kI.addEventListener('input',()=>{ st.kPer=kI.value.trim(); save(); renderMP() });
   x.addEventListener('input',renderMP);
   const _ra2=renderAll; renderAll=function(){ _ra2(); renderMP() };
 }
