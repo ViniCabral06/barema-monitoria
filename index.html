@@ -358,6 +358,9 @@ select.inp{text-align:left;padding-right:6px}
 .mpt td{padding:3px 4px;text-align:right}
 .mpt input{width:64px;height:32px;font-size:15px;border:1px solid var(--control);border-radius:8px;background:var(--surface);text-align:right;padding:0 6px}
 .mpt tr.hit td{color:var(--accent);font-weight:600}
+.edu form p{margin-top:8px}
+.edu-alt{margin-top:12px;font-size:13px}
+.edu-alt summary{cursor:pointer;color:var(--accent);font-weight:500}
 </style>
 </head>
 <body>
@@ -401,14 +404,23 @@ select.inp{text-align:left;padding-right:6px}
     <aside class="panel s4" id="secDados" aria-label="Seus dados">
       <div class="ph"><h2>Seus dados</h2><span class="sp"></span><button class="btn" id="limpar" type="button">Limpar</button></div>
       <div class="edu" id="edu">
-        <h3>Ligar com o EduConnect</h3>
-        <p>O site lê suas notas direto da página do EduConnect, com você já logado. Sua senha nunca passa por aqui, e as notas ficam só neste aparelho.</p>
-        <ol id="eduPassos">
-          <li>Arraste o botão abaixo para a barra de favoritos (no PC).</li>
-          <li>Entre no EduConnect e abra a página de notas de um período.</li>
-          <li>Clique no favorito "Notas → Barema". As notas aparecem aqui sozinhas. Repita em cada período.</li>
-        </ol>
-        <div class="edu-row"><a class="edu-bm" id="eduBm" href="#" title="Arraste para a barra de favoritos">Notas → Barema</a><button class="btn" id="eduCopy" type="button">Copiar código</button></div>
+        <h3>Puxar notas do EduConnect</h3>
+        <form id="eduLogin" autocomplete="on">
+          <div class="two">
+            <div class="f"><label for="eduUser">Usuário (RA)</label><input class="inp" id="eduUser" name="username" autocomplete="username" inputmode="text" style="text-align:left"></div>
+            <div class="f"><label for="eduPass">Senha do portal</label><input class="inp" id="eduPass" name="password" type="password" autocomplete="current-password" style="text-align:left"></div>
+          </div>
+          <button class="btn btn-pri" id="eduEntrar" type="submit" style="width:100%;height:42px">Entrar e puxar minhas notas</button>
+          <p>A senha vai direto para o Portal do Aluno, passando pelo servidor deste site só para fazer o login. Ela não é guardada em lugar nenhum, e as notas ficam só neste aparelho.</p>
+        </form>
+        <details class="edu-alt"><summary>Prefere não digitar a senha aqui?</summary>
+          <ol>
+            <li>Arraste o botão abaixo para a barra de favoritos (no PC).</li>
+            <li>Entre no Portal do Aluno normalmente.</li>
+            <li>Clique no favorito. Ele lê todos os períodos de uma vez e manda para cá.</li>
+          </ol>
+          <div class="edu-row"><a class="edu-bm" id="eduBm" href="#" title="Arraste para a barra de favoritos">Notas → Barema</a><button class="btn" id="eduCopy" type="button">Copiar código</button></div>
+        </details>
         <p class="edu-ok" id="eduMsg" aria-live="polite"></p>
       </div>
       <button class="btn btn-imp" id="impAbrir" type="button" aria-expanded="false" aria-controls="imp">Ou colar o texto da página</button>
@@ -2004,21 +2016,63 @@ stage.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!
 window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null); const b=document.getElementById('retroGo'); b.disabled=!tem; b.textContent=tem?'Ver retrospectiva':'Coloque uma nota para liberar' };
 }
 
-/* ===== Ligação com o EduConnect por favorito (lê a página já logada; sem senha) ===== */
+/* ===== EduConnect: lê a Grade Curricular do Portal do Aluno (TOTVS RM) ===== */
+const EDU_API = /vercel\.app$/.test(location.hostname) ? '/api/edu' : 'https://barema-monitoria.vercel.app/api/edu';
+function aplicarGrade(L){
+  const num2=v=>v==null||v===''?null:parseFloat(String(v).replace(',','.'));
+  const disc=L.filter(x=>x.t===1 && x.p>=1 && x.p<=12 && x.d && !/^\s*(total ch|<)/i.test(x.d));
+  if(!disc.length) return {ok:false,msg:'Não encontrei disciplinas na sua grade curricular.'};
+  const concl=disc.filter(x=>x.e===3 && num2(x.n)!=null);
+  const idx=Object.fromEntries(M.map(m=>[normN(m.nome),m.nome]));
+  let mon=0;
+  for(const x of concl){ const k=idx[normN(x.d)]; if(k){ st.notas[k]=fmt(num2(x.n)); mon++ } }
+  st.todas={}; concl.forEach(x=>st.todas[normN(x.d)]=num2(x.n));
+  const media=concl.reduce((a,x)=>a+num2(x.n),0)/concl.length;
+  st.media=fmt(Math.round(media*100)/100);
+  let pc=0; for(let p=1;p<=12;p++){ const dp=disc.filter(x=>x.p===p); if(dp.length && dp.every(x=>x.e===3)) pc=p; else break }
+  if(pc){ st.pc=String(pc); st.periodo=String(pc+1) }
+  const cpa=L.filter(x=>x.t===4 && x.e===3 && /pesquisas? de avalia/i.test(x.d||'')).length;
+  save();
+  document.getElementById('media').value=st.media; document.getElementById('pc').value=perConcl()??'';
+  renderAll();
+  const arred=Math.floor(media+.5);
+  return {ok:true,msg:`Pronto: ${concl.length} disciplinas concluídas. Sua média global é ${fmt(Math.round(media*100)/100)} (arredonda para ${arred} no barema)${pc?`, e você concluiu até o ${pc}º período`:''}. ${mon} notas de matérias com monitoria foram preenchidas.${cpa?` Achei ${cpa} ${cpa>1?'participações':'participação'} na avaliação da CPA nas suas atividades complementares; marque a CPA em Extras se a deste semestre estiver feita.`:''}`};
+}
 {
+  const msg=t=>document.getElementById('eduMsg').textContent=t;
+  // login pelo servidor
+  document.getElementById('eduLogin').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const u=document.getElementById('eduUser').value.trim(), p=document.getElementById('eduPass').value, b=document.getElementById('eduEntrar');
+    if(!u||!p){ msg('Coloque o usuário e a senha do Portal do Aluno.'); return }
+    b.disabled=true; b.textContent='Entrando no portal…'; msg('');
+    try{
+      const r=await fetch(EDU_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:u,password:p})});
+      const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
+      if(!r.ok||j.erro){ msg(j.erro||'Não consegui entrar. Confira usuário e senha.'); return }
+      document.getElementById('eduPass').value='';
+      msg(aplicarGrade(j.lista).msg);
+    }catch(_){ msg('Não consegui falar com o servidor agora. Tente de novo ou use o favorito.') }
+    finally{ b.disabled=false; b.textContent='Entrar e puxar minhas notas' }
+  });
+  // favorito: roda dentro do portal já logado e pede a grade à própria API do portal
   const alvo=location.href.split('#')[0];
-  const code=`javascript:(()=>{const t=document.body.innerText;const u=${JSON.stringify(alvo)};const w=window.open(u+'#edu','barema');if(!w){alert('Permita pop-ups para enviar as notas.');return}let n=0;const f=e=>{if(e.data==='barema-ok'){clearInterval(i);removeEventListener('message',f)}};addEventListener('message',f);const i=setInterval(()=>{try{w.postMessage({tipo:'educonnect',texto:t},new URL(u).origin)}catch(e){}if(++n>40)clearInterval(i)},500)})()`;
+  const code=`javascript:(async()=>{const u=${JSON.stringify(alvo)};let L;try{const r=await fetch('/FrameHTML/RM/API/TOTVSEducacional/GradeCurricular/EnsinoSuperior',{credentials:'include'});const j=await r.json();L=((j.data||{}).APRESENTACAOHISTORICO||[]).map(x=>({d:x.DISCIPLINA,p:x.CODPERIODO,n:x.NOTA,s:x.STATUS,e:x.STATUSENUM,t:x.TIPOENUM}))}catch(e){}if(!L||!L.length){alert('Abra o Portal do Aluno, faça login e clique no favorito de novo.');return}const w=window.open(u+'#edu','barema');if(!w){alert('Permita pop-ups para enviar as notas.');return}let n=0;const f=e=>{if(e.data==='barema-ok'){clearInterval(i);removeEventListener('message',f)}};addEventListener('message',f);const i=setInterval(()=>{try{w.postMessage({tipo:'edu-grade',lista:L},new URL(u).origin)}catch(e){}if(++n>40)clearInterval(i)},500)})()`;
   const bm=document.getElementById('eduBm');
   bm.setAttribute('href',code);
-  bm.addEventListener('click',e=>{ e.preventDefault(); document.getElementById('eduMsg').textContent='Esse botão não funciona aqui: arraste ele para a barra de favoritos e clique nele quando estiver na página de notas do EduConnect.' });
+  bm.addEventListener('click',e=>{ e.preventDefault(); msg('Esse botão não funciona aqui: arraste ele para a barra de favoritos e clique nele com o Portal do Aluno aberto.') });
   document.getElementById('eduCopy').addEventListener('click',e=>{ const b=e.currentTarget;
-    (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{ b.textContent='Código copiado'; document.getElementById('eduMsg').textContent='No celular: crie um favorito qualquer, edite e cole esse código no endereço. Depois, na página de notas do EduConnect, digite o nome do favorito na barra de endereço e toque nele.' }).catch(()=>{ b.textContent='Não deu para copiar' }) });
+    (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{ b.textContent='Código copiado'; msg('No celular: crie um favorito qualquer, edite e cole esse código no endereço. Depois, com o Portal do Aluno aberto, digite o nome do favorito na barra de endereço e toque nele.') }).catch(()=>{ b.textContent='Não deu para copiar' }) });
+  let ultimo=0;
   addEventListener('message',e=>{
-    const d=e.data; if(!d||d.tipo!=='educonnect'||typeof d.texto!=='string'||d.texto.length>2e6) return;
+    const d=e.data; if(!d||!d.tipo) return;
     try{ e.source&&e.source.postMessage('barema-ok','*') }catch(_){}
-    if(window.__eduUlt===d.texto && Date.now()-(window.__eduT||0)<5000) return; window.__eduUlt=d.texto; window.__eduT=Date.now();
-    const r=importarTexto(d.texto);
-    const m=document.getElementById('eduMsg'); m.textContent=r.ok?'Notas recebidas do EduConnect. '+r.msg:r.msg;
+    if(Date.now()-ultimo<3000) return; ultimo=Date.now();
+    let r;
+    if(d.tipo==='edu-grade'&&Array.isArray(d.lista)&&d.lista.length<5000) r=aplicarGrade(d.lista);
+    else if(d.tipo==='educonnect'&&typeof d.texto==='string'&&d.texto.length<2e6){ const x=importarTexto(d.texto); r={ok:x.ok,msg:x.msg} }
+    else return;
+    msg(r.msg);
     document.getElementById('secDados').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
   if(location.hash==='#edu') history.replaceState(null,'',location.pathname);
