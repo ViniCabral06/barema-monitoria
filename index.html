@@ -287,6 +287,55 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
   .ph .seg{width:100%;display:grid;grid-template-columns:repeat(4,auto)}
   .seg button{padding:6px 6px;font-size:13px}
 }
+
+/* ===== Celular: barra de abas, folha de detalhe, ligação com o EduConnect ===== */
+.tabbar{display:none}
+.edu{background:var(--raised);border-radius:16px;padding:14px;margin:-2px 0 14px}
+.edu h3{font:600 15px var(--sans);margin-bottom:4px}
+.edu p{font-size:13px;color:var(--muted);line-height:1.45}
+.edu ol{font-size:13px;line-height:1.5;padding-left:18px;margin:8px 0 10px}
+.edu-bm{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:999px;background:var(--accent);color:#fff;font:600 14px var(--sans);text-decoration:none;cursor:grab;transition:transform 140ms var(--ease-out)}
+.edu-bm:active{transform:scale(.97);cursor:grabbing}
+.edu-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.edu-ok{margin-top:10px;font-size:13px;color:var(--accent);font-weight:500}
+.sheet-bg{display:none}
+@media (max-width:640px){
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:#123f39;border-radius:999px;padding:6px;gap:4px}
+  .tabbar a{display:flex;align-items:center;justify-content:center;height:44px;border-radius:999px;color:#b7cfc7;font:600 13px var(--sans);text-decoration:none;transition:background-color 200ms ease,color 200ms ease,transform 120ms var(--ease-out);-webkit-tap-highlight-color:transparent}
+  .tabbar a[aria-current="true"]{background:#cdeee3;color:#0d332e}
+  .tabbar a:active{transform:scale(.95)}
+  section,aside,.panel{scroll-margin-top:12px}
+  header{margin-bottom:20px}
+  h1{font-size:28px;line-height:1.08}
+  .sub{font-size:15px}
+  .grid{gap:10px}
+  .tile{min-height:0;padding:12px 14px;gap:4px}.tile .val{font-size:24px}.tile .lbl{font-size:12px}.tile .cap{font-size:12px;line-height:1.35}
+  aside.s4{order:-1}
+  .panel{padding:18px 16px}
+  .det{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:86dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:28px 18px calc(28px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform 420ms cubic-bezier(0.32,0.72,0,1);visibility:hidden}
+  .det.open{transform:none;visibility:visible}
+  .det::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--control)}
+  .det-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:var(--surface-2);font-size:20px;line-height:1;cursor:pointer}
+  .sheet-bg{display:block;position:fixed;inset:0;z-index:40;background:rgba(10,30,27,.45);opacity:0;pointer-events:none;transition:opacity 300ms ease}
+  .sheet-bg.on{opacity:1;pointer-events:auto}
+  .det h3{font-size:24px;padding-right:40px}
+  .det .ph{padding-right:44px}
+  .edu-bm{cursor:pointer}
+}
+@media (min-width:641px){.det-x{display:none}}
+
+.star{border:0;background:transparent;color:#c9cfc6;font-size:17px;line-height:1;padding:2px 6px 2px 0;margin-right:2px;cursor:pointer;vertical-align:-1px;transition:color 160ms ease,transform 160ms var(--ease-out)}
+.star[aria-pressed="true"]{color:#d9a21b}
+.star:active{transform:scale(.8)}
+@media (hover:hover) and (pointer:fine){.star:hover{color:#d9a21b}}
+.fav-l{display:flex;flex-direction:column;gap:10px}
+.fav{background:var(--raised);border-radius:16px;padding:14px 16px}
+.fav-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fav-h b{font-weight:600;flex:1;min-width:0}
+.fav ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.fav li+li{margin-top:4px}
+.fav .ok{color:var(--accent);font-weight:500}
 </style>
 </head>
 <body>
@@ -308,8 +357,13 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
     <div id="log"></div>
   </section>
 
+  <section class="panel" id="favPanel" style="margin-top:var(--gap)" aria-labelledby="favT">
+    <div class="ph"><h2 id="favT">Suas favoritas</h2><span class="chip num" id="favCnt">0</span><span class="sp"></span><span class="note" style="margin:0">O caminho mais curto para entrar em cada uma</span></div>
+    <div id="favOut"></div>
+  </section>
+
   <section class="grid" style="margin-top:var(--gap)">
-    <div class="panel s8">
+    <div class="panel s8" id="secNotas">
       <div class="ph">
         <h2>Suas matérias</h2><span class="chip num" id="cnt">40</span><span class="sp"></span>
         <div class="seg" role="group" aria-label="Filtro">
@@ -322,9 +376,20 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
       <div class="rows" id="rows"></div>
     </div>
 
-    <aside class="panel s4" aria-label="Seus dados">
+    <aside class="panel s4" id="secDados" aria-label="Seus dados">
       <div class="ph"><h2>Seus dados</h2><span class="sp"></span><button class="btn" id="limpar" type="button">Limpar</button></div>
-      <button class="btn btn-imp" id="impAbrir" type="button" aria-expanded="false" aria-controls="imp">Importar notas do EduConnect</button>
+      <div class="edu" id="edu">
+        <h3>Ligar com o EduConnect</h3>
+        <p>O site lê suas notas direto da página do EduConnect, com você já logado. Sua senha nunca passa por aqui, e as notas ficam só neste aparelho.</p>
+        <ol id="eduPassos">
+          <li>Arraste o botão abaixo para a barra de favoritos (no PC).</li>
+          <li>Entre no EduConnect e abra a página de notas de um período.</li>
+          <li>Clique no favorito "Notas → Barema". As notas aparecem aqui sozinhas. Repita em cada período.</li>
+        </ol>
+        <div class="edu-row"><a class="edu-bm" id="eduBm" href="#" title="Arraste para a barra de favoritos">Notas → Barema</a><button class="btn" id="eduCopy" type="button">Copiar código</button></div>
+        <p class="edu-ok" id="eduMsg" aria-live="polite"></p>
+      </div>
+      <button class="btn btn-imp" id="impAbrir" type="button" aria-expanded="false" aria-controls="imp">Ou colar o texto da página</button>
       <div id="imp" class="imp" hidden>
         <p class="f h">No EduConnect, abra cada período, selecione tudo (Ctrl+A), copie (Ctrl+C) e cole aqui. Pode colar vários períodos de uma vez.</p>
         <textarea id="impTxt" class="inp ta" rows="6" placeholder="Cole aqui o texto da página de notas"></textarea>
@@ -351,7 +416,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
     </div>
   </section>
 
-  <section class="retro-cta" aria-labelledby="retroT">
+  <section class="retro-cta" id="secRetro" aria-labelledby="retroT">
     <span class="ring-deco" aria-hidden="true"></span>
     <div><h2 id="retroT">Sua retrospectiva da monitoria</h2><p id="retroSub">Um resumo animado das suas chances, com a média, os extras, onde você pode se inscrever e suas duas melhores apostas.</p></div>
     <button class="retro-btn" id="retroGo" type="button">Ver retrospectiva</button>
@@ -359,6 +424,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
 
   <footer>Os dados ficam só neste navegador. A estimativa usa as notas de corte do último selecionado de cada tipo de vaga. Nas matérias com prova, o corte da 1ª etapa vem do resultado de 2026/1. Quando a nota fica exatamente no corte, o desempate é o período e depois a idade. O edital não diz como arredonda a nota da matéria (89,5, por exemplo), então ela entra sem arredondar. Isto é uma previsão a partir de semestres anteriores, não um resultado oficial.</footer>
 </main>
+<nav class="tabbar" aria-label="Seções">
+  <a href="#secDados" data-tab>Dados</a><a href="#secNotas" data-tab>Notas</a><a href="#logPanel" data-tab>Chances</a><a href="#secRetro" data-tab>Retro</a>
+</nav>
+<div class="sheet-bg" id="sheetBg"></div>
 <div class="rx" id="rx" role="dialog" aria-modal="true" aria-label="Retrospectiva da monitoria" hidden>
   <span class="rx-orbit" aria-hidden="true"></span><span class="rx-orbit o2" aria-hidden="true"></span>
   <div class="rx-bars" id="rxBars"></div>
@@ -1567,7 +1636,7 @@ function rowHTML(m,a,i){
   const vag = `${m.vagasRem+m.vagasNrem} vagas, ${m.vagasRem} rem.`;
   const pts = a.b!=null ? `${fmt(a.b)}<small>${m.tipo===1?'de 100':'barema'}</small>` : '<span style="color:#9aa096">–</span>';
   return `<div class="row" data-n="${m.nome}" aria-current="${st.sel===m.nome}" tabindex="0">
-    <div class="c-n"><div class="nm">${m.nome}</div><div class="meta">${tipo} · ${vag}</div>${m.dica?`<div class="tags">${tagHTML(m)}</div>`:''}</div>
+    <div class="c-n"><div class="nm"><button class="star" type="button" data-star="${m.nome}" aria-pressed="${!!(st.fav||{})[m.nome]}" aria-label="Favoritar ${m.nome}">★</button>${m.nome}</div><div class="meta">${tipo} · ${vag}</div>${m.dica?`<div class="tags">${tagHTML(m)}</div>`:''}</div>
     <div class="c-i"><input class="inp" inputmode="decimal" aria-label="Sua nota em ${m.nome}" placeholder="nota" value="${st.notas[m.nome]??''}" data-nota="${m.nome}"></div>
     <div class="pts">${pts}</div>
     <div class="c-b">${regua(m,a)}</div>
@@ -1718,7 +1787,7 @@ document.getElementById('rows').addEventListener('click',e=>{
 });
 document.getElementById('rows').addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.classList.contains('row')) select(e.target.dataset.n) });
 document.getElementById('rows').addEventListener('toggle',e=>{ const d=e.target; if(!d.classList||!d.classList.contains('grp')) return; st.fechados[d.dataset.g]=!d.open; save() },true);
-function select(n){ st.sel=n; save(); document.querySelectorAll('.row').forEach(r=>r.setAttribute('aria-current',r.dataset.n===n)); renderDetail() }
+function select(n){ st.sel=n; save(); document.querySelectorAll('.row').forEach(r=>r.setAttribute('aria-current',r.dataset.n===n)); renderDetail(); window.abrirFolha&&abrirFolha() }
 document.querySelector('.seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; st.filtro=b.dataset.f; save(); renderRows() });
 document.getElementById('media').addEventListener('input',e=>{ st.media=e.target.value.trim(); save(); refreshComputed() });
 document.getElementById('periodo').addEventListener('input',e=>{ st.periodo=e.target.value.trim(); save() });
@@ -1752,10 +1821,9 @@ function lerEduConnect(txt){
 }
 document.getElementById('impAbrir').addEventListener('click',e=>{ const p=document.getElementById('imp'); p.hidden=!p.hidden; e.currentTarget.setAttribute('aria-expanded',!p.hidden); if(!p.hidden) document.getElementById('impTxt').focus() });
 document.getElementById('impX').addEventListener('click',()=>{ document.getElementById('imp').hidden=true; document.getElementById('impAbrir').setAttribute('aria-expanded','false') });
-document.getElementById('impOk').addEventListener('click',()=>{
-  const ta=document.getElementById('impTxt'), msg=document.getElementById('impMsg');
-  const lidas=lerEduConnect(ta.value);
-  if(!lidas.length){ msg.textContent='Não encontrei nenhuma disciplina nesse texto. Copie a página inteira do período, com os nomes e as notas.'; return }
+function importarTexto(txt){
+  const lidas=lerEduConnect(txt);
+  if(!lidas.length) return {ok:false, msg:'Não encontrei nenhuma disciplina nessa página. Abra a página de notas de um período e tente de novo.'};
   const idx=Object.fromEntries(M.map(m=>[normN(m.nome),m.nome]));
   let mon=0;
   for(const d of lidas){ const k=idx[normN(d.nome)]; if(k && d.concl && d.nota!=null){ st.notas[k]=fmt(d.nota); mon++ } }
@@ -1764,10 +1832,15 @@ document.getElementById('impOk').addEventListener('click',()=>{
   for(const d of lidas) if(d.concl && d.nota!=null) st.todas[normN(d.nome)]=d.nota;
   const vals=Object.values(st.todas);
   if(vals.length){ st.media=fmt(Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10); document.getElementById('media').value=st.media }
-  save(); ta.value='';
+  save();
   const semNota=lidas.filter(d=>!d.concl||d.nota==null).length;
-  msg.textContent=`Li ${lidas.length} disciplinas: ${mon} com monitoria receberam a nota${semNota?`, ${semNota} ainda sem nota ${semNota>1?'ficaram':'ficou'} de fora`:''}. A média global (${st.media}) foi calculada com as ${vals.length} disciplinas concluídas que você importou até agora.`;
+  const texto=`Li ${lidas.length} disciplinas: ${mon} com monitoria receberam a nota${semNota?`, ${semNota} ainda sem nota ${semNota>1?'ficaram':'ficou'} de fora`:''}. A média global (${st.media}) foi calculada com as ${vals.length} disciplinas concluídas que você importou até agora.`;
   renderAll();
+  return {ok:true, msg:texto, mon};
+}
+document.getElementById('impOk').addEventListener('click',()=>{
+  const ta=document.getElementById('impTxt'), r=importarTexto(ta.value);
+  document.getElementById('impMsg').textContent=r.msg; if(r.ok) ta.value='';
 });
 let armado=null; document.getElementById('limpar').addEventListener('click',e=>{ const b=e.currentTarget; if(!armado){ b.textContent='Toque de novo para apagar'; armado=setTimeout(()=>{b.textContent='Limpar'; armado=null},3000); return } clearTimeout(armado); armado=null; b.textContent='Limpar'; try{localStorage.removeItem(KEY)}catch(e){} st=load(); st.notas={}; st.ex={}; st.what={}; st.media=''; st.periodo=''; st.sel=null; st.todas={}; document.getElementById('media').value=''; document.getElementById('periodo').value=''; renderAll() });
 
@@ -1886,6 +1959,94 @@ stage.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!
   else if(b.dataset.act==='link'){ const u=location.href.split('#')[0]; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{ b.textContent='Link copiado' }).catch(()=>{ b.textContent=u }) } });
 window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null); const b=document.getElementById('retroGo'); b.disabled=!tem; b.textContent=tem?'Ver retrospectiva':'Coloque uma nota para liberar' };
 }
+
+/* ===== Ligação com o EduConnect por favorito (lê a página já logada; sem senha) ===== */
+{
+  const alvo=location.href.split('#')[0];
+  const code=`javascript:(()=>{const t=document.body.innerText;const u=${JSON.stringify(alvo)};const w=window.open(u+'#edu','barema');if(!w){alert('Permita pop-ups para enviar as notas.');return}let n=0;const f=e=>{if(e.data==='barema-ok'){clearInterval(i);removeEventListener('message',f)}};addEventListener('message',f);const i=setInterval(()=>{try{w.postMessage({tipo:'educonnect',texto:t},new URL(u).origin)}catch(e){}if(++n>40)clearInterval(i)},500)})()`;
+  const bm=document.getElementById('eduBm');
+  bm.setAttribute('href',code);
+  bm.addEventListener('click',e=>{ e.preventDefault(); document.getElementById('eduMsg').textContent='Esse botão não funciona aqui: arraste ele para a barra de favoritos e clique nele quando estiver na página de notas do EduConnect.' });
+  document.getElementById('eduCopy').addEventListener('click',e=>{ const b=e.currentTarget;
+    (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{ b.textContent='Código copiado'; document.getElementById('eduMsg').textContent='No celular: crie um favorito qualquer, edite e cole esse código no endereço. Depois, na página de notas do EduConnect, digite o nome do favorito na barra de endereço e toque nele.' }).catch(()=>{ b.textContent='Não deu para copiar' }) });
+  addEventListener('message',e=>{
+    const d=e.data; if(!d||d.tipo!=='educonnect'||typeof d.texto!=='string'||d.texto.length>2e6) return;
+    try{ e.source&&e.source.postMessage('barema-ok','*') }catch(_){}
+    if(window.__eduUlt===d.texto) return; window.__eduUlt=d.texto;
+    const r=importarTexto(d.texto);
+    const m=document.getElementById('eduMsg'); m.textContent=r.ok?'Notas recebidas do EduConnect. '+r.msg:r.msg;
+    document.getElementById('secDados').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  });
+  if(location.hash==='#edu') history.replaceState(null,'',location.pathname);
+}
+/* ===== Celular: abas e folha de detalhe ===== */
+{
+  const mq=matchMedia('(max-width:640px)'), det=document.getElementById('det'), bg=document.getElementById('sheetBg');
+  const abrir=()=>{ if(!mq.matches) return; det.classList.add('open'); bg.classList.add('on'); det.scrollTop=0; document.body.style.overflow='hidden' };
+  const fechar=()=>{ det.classList.remove('open'); bg.classList.remove('on'); document.body.style.overflow='' };
+  window.abrirFolha=abrir;
+  bg.addEventListener('click',fechar);
+  det.addEventListener('click',e=>{ if(e.target.closest('.det-x')) fechar() });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&det.classList.contains('open')) fechar() });
+  let y0=null; det.addEventListener('touchstart',e=>{ y0=det.scrollTop<=0?e.touches[0].clientY:null },{passive:true});
+  det.addEventListener('touchmove',e=>{ if(y0==null) return; const dy=e.touches[0].clientY-y0; if(dy>0){ det.style.transition='none'; det.style.transform=`translateY(${dy}px)` } },{passive:true});
+  det.addEventListener('touchend',e=>{ if(y0==null) return; const dy=e.changedTouches[0].clientY-y0; det.style.transition=''; det.style.transform=''; if(dy>90) fechar(); y0=null });
+  mq.addEventListener('change',()=>{ if(!mq.matches) fechar() });
+  const tabs=[...document.querySelectorAll('[data-tab]')];
+  const alvos=tabs.map(a=>document.querySelector(a.getAttribute('href')));
+  const marcar=()=>{ let k=0; alvos.forEach((el,i)=>{ if(el.getBoundingClientRect().top<innerHeight*.45) k=i }); tabs.forEach((a,i)=>a.setAttribute('aria-current',i===k)) };
+  addEventListener('scroll',marcar,{passive:true}); marcar();
+  tabs.forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth',block:'start'}) }));
+}
+
+/* ===== Favoritas e o caminho para entrar ===== */
+{
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const FACIL=['cpa','curso','cat','ext','ricm','cap','qualis','ic'];
+  const ROT2={curso:'Fazer 2 cursos de 20 h na área da saúde',cat:'Assistir 2 Cátedras Lucasianas',ext:'Entrar em 2 projetos de extensão',ricm:'Publicar 2 artigos na RICM ou REES',cap:'Escrever 2 capítulos de livro',qualis:'Publicar 2 artigos Qualis',ic:'Concluir 2 iniciações científicas'};
+  const ROT={cpa:'Fazer a avaliação da CPA',curso:'Fazer 1 curso de 20 h na área da saúde',cat:'Assistir 1 Cátedra Lucasiana',ext:'Entrar em 1 projeto de extensão',ricm:'Publicar 1 artigo na RICM ou REES',cap:'Escrever 1 capítulo de livro',qualis:'Publicar 1 artigo Qualis',ic:'Concluir 1 iniciação científica'};
+  function plano(m){
+    const mv=num(st.media), a=avaliar(m,st.ex,mv), L=[];
+    if(a.nota==null) return {a,L:['Digite sua nota nessa matéria para eu montar o caminho.']};
+    if(a.elim) return {a,L:['Com nota abaixo de 75 o edital não deixa se inscrever nessa matéria.']};
+    if(a.nivel>=3){ L.push('<span class="ok">Pelas notas de corte anteriores, você já entraria.</span>'); if(m.tipo===2) L.push(esc(precisa(m,a))+'.'); return {a,L} }
+    // média: o próximo degrau, se estiver perto
+    if(mv!=null){ const f=[70,75,80,90].find(x=>Math.floor(mv+.5)<x); if(f && f-mv<=4){ const ganho=mediaPts(f)-mediaPts(mv); L.push(`Subir a média global para ${f} vale +${ganho} pontos${avaliar(m,st.ex,f).nivel>=3?', e só isso já te colocaria dentro':''}.`) } }
+    // procura a combinação de menor esforço que te coloca dentro
+    const ESF={cpa:1,cat:1.5,curso:2,ext:4,ricm:8,cap:8,qualis:10,ic:12};
+    const ks=Object.keys(ESF), lim=ks.map(k=>EXTRAS.find(x=>x.k===k).max-Math.min(st.ex[k]||0,EXTRAS.find(x=>x.k===k).max));
+    let best=null; const add=new Array(ks.length).fill(0);
+    (function rec(d,custo){
+      if(best&&custo>=best.custo) return;
+      if(d===ks.length){ if(custo===0) return; const sim={...st.ex}; ks.forEach((k,x)=>{ if(add[x]) sim[k]=(sim[k]||0)+add[x] });
+        if(extrasPts(sim)<=40+1e-9 && avaliar(m,sim,mv).nivel>=3) best={custo,sim,add:[...add]}; return }
+      for(let q=0;q<=lim[d];q++){ add[d]=q; rec(d+1,custo+q*ESF[ks[d]]) } add[d]=0;
+    })(0,0);
+    const ok=!!best, sim=best?best.sim:st.ex;
+    const lista=ok?ks.map((k,x)=>[k,best.add[x]]).filter(([,q])=>q>0).map(([k,q])=>`${q>1?ROT2[k]:ROT[k]} (+${fmt(q*EXTRAS.find(e=>e.k===k).pts)})`):[];
+    if(ok){ L.push(`Com os extras, o caminho mais leve é: ${lista.join('; ')}.`); if(m.tipo===2) L.push(esc(precisa(m,avaliar(m,sim,mv)))+'.') }
+    else L.push(m.tipo===2?esc(precisa(m,a))+'. Os extras sozinhos não bastam; o que mais pesa é a prova.':'Mesmo com todos os extras, o barema não alcança o corte dos semestres anteriores. Vale mirar em outra matéria.');
+    if(m.dica) L.push('Dica: '+esc(m.dica.txt));
+    return {a,L};
+  }
+  window.renderFav=()=>{
+    const fav=Object.keys(st.fav||{}).filter(n=>st.fav[n]&&M.some(m=>m.nome===n));
+    document.getElementById('favCnt').textContent=fav.length;
+    const out=document.getElementById('favOut');
+    if(!fav.length){ out.innerHTML='<p class="empty">Toque na estrela ★ ao lado das matérias que você mais quer. Aqui aparece o que dá para fazer para entrar em cada uma.</p>'; return }
+    out.innerHTML='<div class="fav-l">'+fav.map(n=>{ const m=M.find(x=>x.nome===n), {a,L}=plano(m);
+      return `<div class="fav"><div class="fav-h"><button class="star" type="button" data-star="${esc(n)}" aria-pressed="true" aria-label="Tirar ${esc(n)} das favoritas">★</button><b>${esc(n)}</b><span class="pill ${a.cls}">${esc(a.txt)}</span></div><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>` }).join('')+'</div>';
+  };
+  document.addEventListener('click',e=>{ const b=e.target.closest('[data-star]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+    const n=b.dataset.star; st.fav=st.fav||{}; if(st.fav[n]) delete st.fav[n]; else st.fav[n]=true; save();
+    document.querySelectorAll(`[data-star="${CSS.escape(n)}"]`).forEach(x=>x.setAttribute('aria-pressed',!!st.fav[n])); renderFav() },true);
+  const _ra=renderAll; renderAll=function(){ _ra(); renderFav() };
+  const _rd=renderDetail; renderDetail=function(){ _rd(); document.getElementById('det').insertAdjacentHTML('afterbegin','<button class="det-x" type="button" aria-label="Fechar">×</button>') };
+}
+
+{ const mq=matchMedia('(max-width:640px)'), d=document.getElementById('secDados'), casa=d.parentNode, lugar=document.getElementById('logPanel');
+  const mover=()=>{ if(mq.matches){ if(d.parentNode!==lugar.parentNode){ d.style.marginTop='var(--gap)'; lugar.parentNode.insertBefore(d,lugar) } } else if(d.parentNode!==casa){ d.style.marginTop=''; casa.appendChild(d) } };
+  mq.addEventListener('change',mover); mover(); }
 renderAll();
 </script>
 </body>
