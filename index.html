@@ -2023,9 +2023,14 @@ window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null);
 
 /* ===== EduConnect: lê a Grade Curricular do Portal do Aluno (TOTVS RM) ===== */
 const EDU_API = /vercel\.app$/.test(location.hostname) ? '/api/edu' : 'https://barema-monitoria.vercel.app/api/edu';
-function aplicarGrade(L){
+function aplicarGrade(L,atual){
   const num2=v=>v==null||v===''?null:parseFloat(String(v).replace(',','.'));
-  const disc=L.filter(x=>x.t===1 && x.p>=1 && x.p<=12 && x.d && !/^\s*(total ch|<)/i.test(x.d));
+  // só obrigatórias do 1º ao 12º: optativas (tipo 3) e atividades (tipo 4) não entram na média
+  const disc=L.filter(x=>x.t===1 && x.p>=1 && x.p<=12 && x.d && !/^\s*(total ch|<)/i.test(x.d)).map(x=>({...x}));
+  // disciplinas ainda "cursando" (2ª chamada / exame especial em aberto): usa a nota lançada no período atual
+  let parciais=0;
+  const porTurma=Object.fromEntries((atual||[]).map(a=>[a.i,a]));
+  for(const x of disc){ if(x.e===1 && num2(x.n)==null){ const a=porTurma[x.i]; const v=a?(num2(a.nf)??num2(a.np)):null; if(v!=null){ x.n=String(v); x.e=3; x.parcial=true; parciais++ } } }
   if(!disc.length) return {ok:false,msg:'Não encontrei disciplinas na sua grade curricular.'};
   const concl=disc.filter(x=>x.e===3 && num2(x.n)!=null);
   const idx=Object.fromEntries(M.map(m=>[normN(m.nome),m.nome]));
@@ -2041,7 +2046,7 @@ function aplicarGrade(L){
   document.getElementById('media').value=st.media; document.getElementById('pc').value=perConcl()??'';
   renderAll();
   const arred=Math.floor(media+.5);
-  return {ok:true,msg:`Pronto: ${concl.length} disciplinas concluídas. Sua média global é ${fmt(Math.round(media*100)/100)} (arredonda para ${arred} no barema)${pc?`, e você concluiu até o ${pc}º período`:''}. ${mon} notas de matérias com monitoria foram preenchidas.${cpa?` Achei ${cpa} ${cpa>1?'participações':'participação'} na avaliação da CPA nas suas atividades complementares; marque a CPA em Extras se a deste semestre estiver feita.`:''}`};
+  return {ok:true,msg:`Pronto: ${concl.length} disciplinas com nota${parciais?` (${parciais} do período atual, com a nota já lançada; ela ainda pode mudar se houver 2ª chamada ou exame especial)`:''}. Sua média global é ${fmt(Math.round(media*100)/100)} (arredonda para ${arred} no barema)${pc?`, e você concluiu até o ${pc}º período`:''}. ${mon} notas de matérias com monitoria foram preenchidas.${cpa?` Achei ${cpa} ${cpa>1?'participações':'participação'} na avaliação da CPA nas suas atividades complementares; marque a CPA em Extras se a deste semestre estiver feita.`:''}`};
 }
 {
   const msg=t=>document.getElementById('eduMsg').textContent=t;
@@ -2056,13 +2061,13 @@ function aplicarGrade(L){
       const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
       if(!r.ok||j.erro){ msg(j.erro||'Não consegui entrar. Confira usuário e senha.'); return }
       document.getElementById('eduPass').value='';
-      msg(aplicarGrade(j.lista).msg);
+      msg(aplicarGrade(j.lista,j.atual).msg);
     }catch(_){ msg('Não consegui falar com o servidor agora. Tente de novo ou use o favorito.') }
     finally{ b.disabled=false; b.removeAttribute('aria-busy'); b.textContent='Entrar e puxar minhas notas' }
   });
   // favorito: roda dentro do portal já logado e pede a grade à própria API do portal
   const alvo=location.href.split('#')[0];
-  const code=`javascript:(async()=>{const u=${JSON.stringify(alvo)};let L;try{const r=await fetch('/FrameHTML/RM/API/TOTVSEducacional/GradeCurricular/EnsinoSuperior',{credentials:'include'});const j=await r.json();L=((j.data||{}).APRESENTACAOHISTORICO||[]).map(x=>({d:x.DISCIPLINA,p:x.CODPERIODO,n:x.NOTA,s:x.STATUS,e:x.STATUSENUM,t:x.TIPOENUM}))}catch(e){}if(!L||!L.length){alert('Abra o Portal do Aluno, faça login e clique no favorito de novo.');return}const w=window.open(u+'#edu','barema');if(!w){alert('Permita pop-ups para enviar as notas.');return}let n=0;const f=e=>{if(e.data==='barema-ok'){clearInterval(i);removeEventListener('message',f)}};addEventListener('message',f);const i=setInterval(()=>{try{w.postMessage({tipo:'edu-grade',lista:L},new URL(u).origin)}catch(e){}if(++n>40)clearInterval(i)},500)})()`;
+  const code=`javascript:(async()=>{const u=${JSON.stringify(alvo)};let L,A=[];try{const r=await fetch('/FrameHTML/RM/API/TOTVSEducacional/GradeCurricular/EnsinoSuperior',{credentials:'include'});const j=await r.json();L=((j.data||{}).APRESENTACAOHISTORICO||[]).map(x=>({d:x.DISCIPLINA,p:x.CODPERIODO,n:x.NOTA,s:x.STATUS,e:x.STATUSENUM,t:x.TIPOENUM,i:x.IDTURMADISC}));const q=await (await fetch('/FrameHTML/RM/API/TOTVSEducacional/v1/NotaFaltaUnificada',{credentials:'include'})).json();A=(((q.data||{}).NotaFaltaUnificada)||[]).map(x=>{const k=Object.keys(x);const f=k.find(c=>/^Nota Final/i.test(c)),p=k.find(c=>/^Nota Parcial/i.test(c));return{i:x.IDTURMADISC,nf:f?x[f]:null,np:p?x[p]:null}})}catch(e){}if(!L||!L.length){alert('Abra o Portal do Aluno, faça login e clique no favorito de novo.');return}const w=window.open(u+'#edu','barema');if(!w){alert('Permita pop-ups para enviar as notas.');return}let n=0;const f=e=>{if(e.data==='barema-ok'){clearInterval(i);removeEventListener('message',f)}};addEventListener('message',f);const i=setInterval(()=>{try{w.postMessage({tipo:'edu-grade',lista:L,atual:A},new URL(u).origin)}catch(e){}if(++n>40)clearInterval(i)},500)})()`;
   const bm=document.getElementById('eduBm');
   bm.setAttribute('href',code);
   bm.addEventListener('click',e=>{ e.preventDefault(); msg('Esse botão não funciona aqui: arraste ele para a barra de favoritos e clique nele com o Portal do Aluno aberto.') });
@@ -2074,7 +2079,7 @@ function aplicarGrade(L){
     try{ e.source&&e.source.postMessage('barema-ok','*') }catch(_){}
     if(Date.now()-ultimo<3000) return; ultimo=Date.now();
     let r;
-    if(d.tipo==='edu-grade'&&Array.isArray(d.lista)&&d.lista.length<5000) r=aplicarGrade(d.lista);
+    if(d.tipo==='edu-grade'&&Array.isArray(d.lista)&&d.lista.length<5000) r=aplicarGrade(d.lista,Array.isArray(d.atual)?d.atual:[]);
     else if(d.tipo==='educonnect'&&typeof d.texto==='string'&&d.texto.length<2e6){ const x=importarTexto(d.texto); r={ok:x.ok,msg:x.msg} }
     else return;
     msg(r.msg);

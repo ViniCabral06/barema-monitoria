@@ -117,12 +117,24 @@ export default async function handler(req, res) {
     if (!Array.isArray(linhas)) return res.status(502).json({ erro: 'Entrei no portal, mas a grade curricular não veio.' });
 
     // Só o necessário: nome da disciplina, período, nota e situação
-    const lista = linhas.map(x => ({ d: x.DISCIPLINA, p: x.CODPERIODO, n: x.NOTA, s: x.STATUS, e: x.STATUSENUM, t: x.TIPOENUM }));
+    const lista = linhas.map(x => ({ d: x.DISCIPLINA, p: x.CODPERIODO, n: x.NOTA, s: x.STATUS, e: x.STATUSENUM, t: x.TIPOENUM, i: x.IDTURMADISC }));
+
+    // 5. Notas do período em curso (a grade só mostra a nota quando a disciplina é fechada)
+    let atual = [];
+    try {
+      const jNF = await json(await chamar(pote, 'TOTVSEducacional/v1/NotaFaltaUnificada', { method: 'GET' }));
+      const nf = jNF?.data?.NotaFaltaUnificada;
+      if (Array.isArray(nf)) atual = nf.map(x => {
+        const ks = Object.keys(x);
+        const kf = ks.find(k => /^Nota Final/i.test(k)), kp = ks.find(k => /^Nota Parcial/i.test(k));
+        return { i: x.IDTURMADISC, nf: kf ? x[kf] : null, np: kp ? x[kp] : null };
+      });
+    } catch {}
 
     // Sai da sessão no portal
     chamar(pote, 'TOTVSEducacional/Logout', { method: 'POST', body: '{}' }).catch(() => {});
 
-    return res.status(200).json({ lista });
+    return res.status(200).json({ lista, atual });
   } catch (e) {
     return res.status(502).json({ erro: 'O Portal do Aluno não respondeu. Tente de novo em instantes.' });
   }
