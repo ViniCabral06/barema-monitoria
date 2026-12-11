@@ -574,6 +574,9 @@ header{margin-bottom:28px}
   .mpr input,.mpd input{height:40px}
   .ctr{gap:10px}
 }
+@media (max-width:400px){.ph-note{display:none}.tabbar{left:8px;right:8px;padding:5px;gap:2px}.tabbar a{font-size:11.5px;letter-spacing:-.01em}.hd-top .assina-top{font-size:14px}}
+.edu-ok.is-err{color:#9b3b2f}
+.edu-ok.is-err::before{content:"⚠ ";}
 </style>
 </head>
 <body>
@@ -2399,20 +2402,20 @@ function aplicarGrade(L,atual){
   return {ok:true,msg:`Pronto: ${concl.length} disciplinas, média ${fmt(Math.round(media*100)/100)} (conta como ${arred}), até o ${pc}º período.${parciais?` ${parciais} notas são do período atual e ainda podem mudar com 2ª chamada ou exame especial.`:''}`};
 }
 {
-  const msg=t=>document.getElementById('eduMsg').textContent=t;
+  const msg=(t,erro)=>{ const el=document.getElementById('eduMsg'); el.textContent=t; el.classList.toggle('is-err',!!erro); el.setAttribute('role',erro?'alert':'status') };
   // login pelo servidor
   document.getElementById('eduLogin').addEventListener('submit',async e=>{
     e.preventDefault();
     const u=document.getElementById('eduUser').value.trim(), p=document.getElementById('eduPass').value, b=document.getElementById('eduEntrar');
-    if(!u||!p){ msg('Coloque o usuário e a senha do Portal do Aluno.'); return }
+    if(!u||!p){ msg('Coloque o usuário e a senha do Portal do Aluno.',true); (u?document.getElementById('eduPass'):document.getElementById('eduUser')).focus(); return }
     b.disabled=true; b.setAttribute('aria-busy','true'); b.textContent='Entrando no portal…'; msg('');
     try{
       const r=await fetch(EDU_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:u,password:p})});
       const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
-      if(!r.ok||j.erro){ msg(j.erro||'Não consegui entrar. Confira usuário e senha.'); return }
+      if(!r.ok||j.erro){ msg(j.erro||'Não consegui entrar. Confira usuário e senha.',true); if(r.status===401){ const pw=document.getElementById('eduPass'); pw.focus(); pw.select() } return }
       document.getElementById('eduPass').value='';
-      { const r=aplicarGrade(j.lista,j.atual); msg(r.msg); r.ok&&window.aoImportar&&aoImportar() }
-    }catch(_){ msg('Não consegui falar com o servidor agora. Tente de novo ou use o favorito.') }
+      { const r=aplicarGrade(j.lista,j.atual); msg(r.msg,!r.ok); r.ok&&window.aoImportar&&aoImportar() }
+    }catch(_){ msg('Não consegui falar com o servidor agora. Tente de novo ou use o favorito.',true) }
     finally{ b.disabled=false; b.removeAttribute('aria-busy'); b.textContent='Entrar e puxar minhas notas' }
   });
   // favorito: roda dentro do portal já logado e pede a grade à própria API do portal
@@ -2432,7 +2435,7 @@ function aplicarGrade(L,atual){
     if(d.tipo==='edu-grade'&&Array.isArray(d.lista)&&d.lista.length<5000) r=aplicarGrade(d.lista,Array.isArray(d.atual)?d.atual:[]);
     else if(d.tipo==='educonnect'&&typeof d.texto==='string'&&d.texto.length<2e6){ const x=importarTexto(d.texto); r={ok:x.ok,msg:x.msg} }
     else return;
-    msg(r.msg); irPara('inicio'); r.ok&&window.aoImportar&&aoImportar();
+    msg(r.msg,!r.ok); irPara('inicio'); r.ok&&window.aoImportar&&aoImportar();
     document.getElementById('secDados').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
   if(location.hash==='#edu') history.replaceState(null,'',location.pathname);
@@ -2710,6 +2713,13 @@ irPara(location.hash.slice(1));
       [...vw.children].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,delay:i*55,easing:'cubic-bezier(0.23,1,0.32,1)',fill:'backwards'})) } };
   addEventListener('resize',mover); document.fonts&&document.fonts.ready.then(mover); mover();
 }
+/* ===== Foco preso dentro dos pop-ups (retrospectiva e café) ===== */
+document.addEventListener('keydown',e=>{ if(e.key!=='Tab') return;
+  const d=[document.getElementById('rx'),document.querySelector('#cafe .cafe-box')].find(x=>x&&!x.closest('[hidden]'));
+  if(!d) return;
+  const f=[...d.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null&&getComputedStyle(x).visibility!=='hidden');
+  if(!f.length) return; const i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&(i<=0)){ e.preventDefault(); f.at(-1).focus() } else if(!e.shiftKey&&(i===-1||i===f.length-1)){ e.preventDefault(); f[0].focus() } });
 /* ===== Outra aba mudou os dados (ex.: o favorito do EduConnect abriu o site em outra aba) ===== */
 addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ st=Object.assign(st,JSON.parse(e.newValue)); document.getElementById('media').value=st.media||''; document.getElementById('pc').value=perConcl()??''; renderAll() }catch(_){} });
 renderAll();
