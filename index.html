@@ -336,6 +336,17 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
 .fav ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
 .fav li+li{margin-top:4px}
 .fav .ok{color:var(--accent);font-weight:500}
+
+.mp{background:var(--raised);border-radius:16px;padding:14px;margin:0 0 14px}
+.mp h3{font:600 15px var(--sans);margin-bottom:10px}
+.mp .two{margin-bottom:8px}
+.mp-l{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.mp-l b{color:var(--ink);font-variant-numeric:tabular-nums}
+.mp input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.mp-o{font-size:13px;line-height:1.5;margin-top:6px}
+.mp-o p+p{margin-top:6px}
+.mp-o b{font-variant-numeric:tabular-nums}
+.mp-o .no{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -401,6 +412,16 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
         <div class="f"><label for="periodo">Período</label><input class="inp" id="periodo" inputmode="numeric" placeholder="ex. 4"></div>
       </div>
       <p class="f h" style="margin-top:-6px">A média é arredondada: 89,5 vira 90. O período desempata quando a nota é igual.</p>
+      <div class="mp" id="mp">
+        <h3>Como sua média pode mudar</h3>
+        <div class="two">
+          <div class="f"><label for="nConcl">Disciplinas concluídas</label><input class="inp" id="nConcl" inputmode="numeric"></div>
+          <div class="f"><label for="kPer">Disciplinas por período</label><input class="inp" id="kPer" inputmode="numeric"></div>
+        </div>
+        <label class="mp-l" for="mpX">Se sua média no próximo período for <b id="mpXv">92</b></label>
+        <input type="range" id="mpX" min="70" max="100" step="1" value="92">
+        <div id="mpOut" class="mp-o"></div>
+      </div>
       <div id="extras"></div>
       <div class="sum"><span>Extras no barema</span><b id="extrasSum">0 / 40</b></div>
     </aside>
@@ -1569,6 +1590,18 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const num = v => { if(v===''||v==null) return null; const n=parseFloat(String(v).replace(',','.')); return isFinite(n)?n:null };
 const fmt = (n,d) => n==null?'–':n.toLocaleString('pt-BR',{minimumFractionDigits:d??(Number.isInteger(n)?0:1),maximumFractionDigits:d??2});
 
+/* Média global = média simples das disciplinas concluídas. Cada período novo entra com o mesmo peso
+   de cada disciplina antiga, então quanto mais disciplinas você já tem, menos a média se mexe. */
+function baseMedia(){
+  const mv=num(st.media); if(mv==null) return null;
+  const imp=Object.keys(st.todas||{}).length, per=num(st.periodo);
+  let n=num(st.nConcl)||imp||null;
+  const k=num(st.kPer)||(n&&per>1?Math.max(4,Math.round(n/(per-1))):7);
+  if(!n) n=per>1?k*(per-1):null;
+  return n?{mv,n,k,fonte:num(st.nConcl)?'digitado':imp?'importado':'estimado'}:null;
+}
+function projetar(X,periodos=1){ const b=baseMedia(); if(!b) return null; const kk=b.k*periodos; return (b.mv*b.n+X*kk)/(b.n+kk) }
+function precisaMedia(alvo,periodos=1){ const b=baseMedia(); if(!b) return null; const kk=b.k*periodos; return (alvo-.5)*(b.n+kk)/kk-b.mv*b.n/kk }
 function mediaPts(m){ if(m==null) return null; const r=Math.floor(m+0.5); return r>=90?20:r>=80?15:r>=75?10:r>=70?5:0 }
 function notaPts(n){ return n>=90?40:n>=80?30:n>=75?20:null }
 function extrasPts(ex){ let s=0; for(const e of EXTRAS) s+=Math.min(ex[e.k]||0,e.max)*e.pts; return Math.min(s,40) }
@@ -1871,7 +1904,7 @@ function dados(){
 function montar(){
   const D=dados(), S=[];
   S.push({tom:0, html:`<p class="rx-k a" style="--i:0">Monitoria FCMMG · Medicina</p><h2 class="rx-h">${words('Sua retrospectiva da monitoria')}</h2><p class="rx-p a" style="--i:5">Feita com as notas que você colocou e com as notas de corte de 2025/2 e 2026/2.</p>`});
-  if(D.mv!=null) S.push({tom:1, html:`<p class="rx-k a" style="--i:0">Sua média global</p><div class="rx-ringw a" style="--i:1"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-p="${D.mp/20}"/></svg><div class="mid"><b data-count="${D.mv}" data-dec="1">0</b><span>de 100</span></div></div><p class="rx-p a" style="--i:3">Ela vale <b>${D.mp} de 20</b> pontos no barema${D.mp<20?`. Com ${[70,75,80,90].find(f=>Math.floor(D.mv+.5)<f)} ou mais, sobe para ${mediaPts([70,75,80,90].find(f=>Math.floor(D.mv+.5)<f))}.`:', o máximo.'}</p>`});
+  if(D.mv!=null) S.push({tom:1, html:`<p class="rx-k a" style="--i:0">Sua média global</p><div class="rx-ringw a" style="--i:1"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-p="${D.mp/20}"/></svg><div class="mid"><b data-count="${D.mv}" data-dec="1">0</b><span>de 100</span></div></div><p class="rx-p a" style="--i:3">Ela vale <b>${D.mp} de 20</b> pontos no barema${D.mp<20?(()=>{ const f=[70,75,80,90].find(f=>Math.floor(D.mv+.5)<f), r=precisaMedia(f,1); return r!=null&&r<=95?`. Com média ${fmt(Math.ceil(Math.max(r,0)))} no próximo período, chega a ${f} e passa a valer ${mediaPts(f)}.`:r!=null?`. A média muda devagar: um período com ${(()=>{const p=projetar(94,1);return `94 leva ela para ${fmt(Math.round(p*10)/10)}`})()}.`:'.' })():', o máximo.'}</p>`});
   const itens=EXTRAS.map(e=>({e,q:Math.min(st.ex[e.k]||0,e.max)})).filter(x=>x.q>0);
   S.push({tom:2, html:`<p class="rx-k a" style="--i:0">Atividades extras</p><p class="rx-big a" style="--i:1"><span data-count="${D.xp}" data-dec="${Number.isInteger(D.xp)?0:1}">0</span><small>/40</small></p>${itens.length?`<div class="rx-bars2">${itens.map((x,i)=>`<div class="rx-br a" style="--i:${i+2}"><span>${esc(x.e.t)}</span><span class="num">+${fmt(x.q*x.e.pts)}</span><div class="t"><i style="--p:${(x.q*x.e.pts)/(x.e.max*x.e.pts)};--i:${i}"></i></div></div>`).join('')}</div>`:`<p class="rx-p a" style="--i:2">Nenhum extra marcado ainda. A CPA completa é o ponto mais fácil: <b>+2</b> sem sair de casa.</p>`}`});
   S.push({tom:3, html:`<p class="rx-k a" style="--i:0">Monitorias em que você pode se inscrever</p><p class="rx-big a" style="--i:1"><span data-count="${D.ok.length}" data-dec="0">0</span></p><div class="rx-chips">${D.all.slice(0,14).map(([m,a],i)=>`<span class="rx-chip ${a.elim?'':'ok'}" style="--i:${i}">${esc(m.nome)}</span>`).join('')}</div><p class="rx-p a" style="--i:3">${D.all.length-D.ok.length?`${D.all.length-D.ok.length} ficaram de fora por nota abaixo de 75. `:''}O edital deixa você escolher até 2.</p>`});
@@ -2011,7 +2044,8 @@ window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null);
     if(a.elim) return {a,L:['Com nota abaixo de 75 o edital não deixa se inscrever nessa matéria.']};
     if(a.nivel>=3){ L.push('<span class="ok">Pelas notas de corte anteriores, você já entraria.</span>'); if(m.tipo===2) L.push(esc(precisa(m,a))+'.'); return {a,L} }
     // média: o próximo degrau, se estiver perto
-    if(mv!=null){ const f=[70,75,80,90].find(x=>Math.floor(mv+.5)<x); if(f && f-mv<=4){ const ganho=mediaPts(f)-mediaPts(mv); L.push(`Subir a média global para ${f} vale +${ganho} pontos${avaliar(m,st.ex,f).nivel>=3?', e só isso já te colocaria dentro':''}.`) } }
+    if(mv!=null){ const f=[70,75,80,90].find(x=>Math.floor(mv+.5)<x); const r=f?precisaMedia(f,1):null;
+      if(r!=null && r<=95){ const ganho=mediaPts(f)-mediaPts(mv); L.push(`Para o próximo edital: com média ${fmt(Math.ceil(Math.max(r,0)))} no próximo período sua média global chega a ${f}, +${ganho} pontos${avaliar(m,st.ex,f).nivel>=3?', o que já te colocaria dentro':''}.`) } }
     // procura a combinação de menor esforço que te coloca dentro
     const ESF={cpa:1,cat:1.5,curso:2,ext:4,ricm:8,cap:8,qualis:10,ic:12};
     const ks=Object.keys(ESF), lim=ks.map(k=>EXTRAS.find(x=>x.k===k).max-Math.min(st.ex[k]||0,EXTRAS.find(x=>x.k===k).max));
@@ -2047,6 +2081,33 @@ window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null);
 { const mq=matchMedia('(max-width:640px)'), d=document.getElementById('secDados'), casa=d.parentNode, lugar=document.getElementById('logPanel');
   const mover=()=>{ if(mq.matches){ if(d.parentNode!==lugar.parentNode){ d.style.marginTop='var(--gap)'; lugar.parentNode.insertBefore(d,lugar) } } else if(d.parentNode!==casa){ d.style.marginTop=''; casa.appendChild(d) } };
   mq.addEventListener('change',mover); mover(); }
+
+/* ===== Projeção da média ===== */
+{
+  const nI=document.getElementById('nConcl'), kI=document.getElementById('kPer'), x=document.getElementById('mpX');
+  const f1=v=>fmt(Math.round(v*10)/10);
+  window.renderMP=()=>{
+    const b=baseMedia(), out=document.getElementById('mpOut');
+    nI.placeholder=b?String(b.n):'ex. 40'; kI.placeholder=b?String(b.k):'ex. 7';
+    if(document.activeElement!==nI) nI.value=st.nConcl||''; if(document.activeElement!==kI) kI.value=st.kPer||'';
+    document.getElementById('mpXv').textContent=x.value;
+    if(!b){ out.innerHTML='<p class="no">Coloque a média global e o período (ou importe do EduConnect) para ver a projeção.</p>'; return }
+    const X=+x.value, p1=projetar(X,1), p2=projetar(X,2);
+    const L=[`<p>Depois de 1 período: <b>${f1(b.mv)} → ${f1(p1)}</b> (${p1>=b.mv?'+':''}${f1(p1-b.mv)}), vale ${mediaPts(p1)} de 20 no barema.</p>`,
+             `<p>Depois de 2 períodos: <b>${f1(p2)}</b>, vale ${mediaPts(p2)} de 20.</p>`];
+    const alvo=[70,75,80,90].find(v=>Math.floor(b.mv+.5)<v);
+    if(alvo){ const r1=precisaMedia(alvo,1), r2=precisaMedia(alvo,2);
+      L.push(r1<=100?`<p>Para chegar a ${alvo} (+${mediaPts(alvo)-mediaPts(b.mv)} no barema) no próximo edital, precisa de média <b>${f1(Math.max(r1,0))}</b> no próximo período${r1>95?', o que é quase impossível':''}.</p>`
+        : r2<=100?`<p>Chegar a ${alvo} em 1 período é impossível. Em 2 períodos, precisa de média <b>${f1(r2)}</b> nos dois.</p>`
+        : `<p class="no">Chegar a ${alvo} não é possível nos próximos 2 períodos, nem tirando 100 em tudo.</p>`) }
+    L.push(`<p class="no">Conta feita com ${b.n} disciplinas concluídas (${b.fonte}) e ${b.k} por período, como média simples das notas. A média que vale para este edital é a de agora.</p>`);
+    out.innerHTML=L.join('');
+  };
+  nI.addEventListener('input',()=>{ st.nConcl=nI.value.trim(); save(); renderMP() });
+  kI.addEventListener('input',()=>{ st.kPer=kI.value.trim(); save(); renderMP() });
+  x.addEventListener('input',renderMP);
+  const _ra2=renderAll; renderAll=function(){ _ra2(); renderMP() };
+}
 renderAll();
 </script>
 </body>
