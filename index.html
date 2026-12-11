@@ -351,6 +351,13 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
 .mp-o b{font-variant-numeric:tabular-nums}
 .mp-o .no{color:var(--muted)}
 select.inp{text-align:left;padding-right:6px}
+
+.mpt{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.mpt th{font-weight:500;color:var(--muted);text-align:right;padding:4px 4px}
+.mpt th:first-child,.mpt td:first-child{text-align:left}
+.mpt td{padding:3px 4px;text-align:right}
+.mpt input{width:64px;height:32px;font-size:15px;border:1px solid var(--control);border-radius:8px;background:var(--surface);text-align:right;padding:0 6px}
+.mpt tr.hit td{color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -418,8 +425,9 @@ select.inp{text-align:left;padding-right:6px}
       <p class="f h" style="margin-top:-6px">A média é arredondada: 89,5 vira 90. O período desempata quando a nota é igual.</p>
       <div class="mp" id="mp">
         <h3>Como sua média pode mudar</h3>
-        <label class="mp-l" for="mpX">Se sua média no próximo período for <b id="mpXv">92</b></label>
-        <input type="range" id="mpX" min="70" max="100" step="1" value="92">
+        <p class="mp-l">Coloque quanto você acha que tira em cada período. 89,5 já arredonda para 90.</p>
+        <div class="f"><label for="mpPad">Média que você consegue manter</label><input class="inp" id="mpPad" inputmode="decimal" placeholder="ex. 90"></div>
+        <div id="mpTab"></div>
         <div id="mpOut" class="mp-o"></div>
       </div>
       <div id="extras"></div>
@@ -2008,7 +2016,7 @@ window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null);
   addEventListener('message',e=>{
     const d=e.data; if(!d||d.tipo!=='educonnect'||typeof d.texto!=='string'||d.texto.length>2e6) return;
     try{ e.source&&e.source.postMessage('barema-ok','*') }catch(_){}
-    if(window.__eduUlt===d.texto) return; window.__eduUlt=d.texto;
+    if(window.__eduUlt===d.texto && Date.now()-(window.__eduT||0)<5000) return; window.__eduUlt=d.texto; window.__eduT=Date.now();
     const r=importarTexto(d.texto);
     const m=document.getElementById('eduMsg'); m.textContent=r.ok?'Notas recebidas do EduConnect. '+r.msg:r.msg;
     document.getElementById('secDados').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
@@ -2126,28 +2134,45 @@ window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null);
   const mover=()=>{ if(mq.matches){ if(d.parentNode!==lugar.parentNode){ d.style.marginTop='var(--gap)'; lugar.parentNode.insertBefore(d,lugar) } } else if(d.parentNode!==casa){ d.style.marginTop=''; casa.appendChild(d) } };
   mq.addEventListener('change',mover); mover(); }
 
-/* ===== Projeção da média ===== */
+/* ===== Projeção da média, período a período ===== */
 {
-  const x=document.getElementById('mpX');
-  const f1=v=>fmt(Math.round(v*10)/10);
+  const f1=v=>fmt(Math.round(v*10)/10), DUR=92;
+  const pad=document.getElementById('mpPad');
+  function caminho(b){
+    const fim=Math.max(8,b.pc+1), rows=[]; let soma=b.mv*b.n, n=b.n;
+    for(let p=b.pc+1;p<=Math.min(12,fim);p++){ const k=DISC_POR_PER[p-1]; const v=num((st.sim||{})[p])??num(st.simPad)??null;
+      if(v==null){ rows.push({p,k,v:null,g:null}); continue }
+      soma+=v*k; n+=k; rows.push({p,k,v,g:soma/n}) }
+    return rows;
+  }
+  function precisaAte(b,ate){ let q=0; for(let p=b.pc+1;p<=ate;p++) q+=DISC_POR_PER[p-1]; return q?((89.5*(b.n+q))-b.mv*b.n)/q:null }
   window.renderMP=()=>{
-    const b=baseMedia(), out=document.getElementById('mpOut');
-    document.getElementById('mpXv').textContent=x.value;
-    if(!b){ out.innerHTML='<p class="no">Coloque a média global e até que período você já concluiu para ver a projeção.</p>'; return }
-    const X=+x.value, p1=projetar(X,1), p2=projetar(X,2);
-    const L=[`<p>Depois de 1 período (${b.seq[0]} disciplinas): <b>${f1(b.mv)} → ${f1(p1)}</b> (${p1>=b.mv?'+':''}${f1(p1-b.mv)}), vale ${mediaPts(p1)} de 20 no barema.</p>`,
-             `<p>Depois de 2 períodos (+${b.seq[1]}): <b>${f1(p2)}</b>, vale ${mediaPts(p2)} de 20.</p>`];
-    const alvo=[70,75,80,90].find(v=>Math.floor(b.mv+.5)<v);
-    if(alvo){ const r1=precisaMedia(alvo,1), r2=precisaMedia(alvo,2);
-      L.push(r1<=100?`<p>Para chegar a ${alvo} (+${mediaPts(alvo)-mediaPts(b.mv)} no barema) no próximo edital, precisa de média <b>${f1(Math.max(r1,0))}</b> no próximo período${r1>95?', o que é quase impossível':''}.</p>`
-        : r2<=100?`<p>Chegar a ${alvo} em 1 período é impossível. Em 2 períodos, precisa de média <b>${f1(r2)}</b> nos dois.</p>`
-        : `<p class="no">Chegar a ${alvo} não é possível nos próximos 2 períodos, nem tirando 100 em tudo.</p>`) }
-    L.push(`<p class="no">Do 1º ao ${b.pc}º período são ${b.n} disciplinas. O ${b.pc+1}º tem ${b.seq[0]}${b.seq[1]?` e o ${b.pc+2}º tem ${b.seq[1]}`:''}. A média que vale para este edital é a de agora.</p>`);
+    const b=baseMedia(), out=document.getElementById('mpOut'), tab=document.getElementById('mpTab');
+    if(document.activeElement!==pad) pad.value=st.simPad||'';
+    if(!b){ tab.innerHTML=''; out.innerHTML='<p class="no">Coloque a média global e até que período você já concluiu para ver a simulação.</p>'; return }
+    const rows=caminho(b);
+    tab.innerHTML=`<table class="mpt"><thead><tr><th>Período</th><th>Disc.</th><th>Sua média</th><th>Global</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.g!=null&&r.g>=89.5?'hit':''}"><td>${r.p}º</td><td>${r.k}</td><td><input data-p="${r.p}" inputmode="decimal" value="${(st.sim||{})[r.p]??''}" placeholder="${st.simPad||'–'}" aria-label="Sua média no ${r.p}º período"></td><td>${r.g!=null?f1(r.g):'–'}</td></tr>`).join('')}</tbody></table>`;
+    const L=[];
+    const ult=[...rows].reverse().find(r=>r.g!=null);
+    if(Math.floor(b.mv+.5)>=90) L.push('<p>Sua média já arredonda para 90: são os 20 pontos máximos. O plano é só não deixar cair abaixo de 89,5.</p>');
+    else {
+      if(ult){ const hit=rows.find(r=>r.g!=null&&r.g>=89.5);
+        L.push(hit?`<p>Com essas notas, sua média chega a 89,5 no fim do <b>${hit.p}º período</b> e passa a valer 20 no barema.</p>`:`<p>Com essas notas você termina o ${ult.p}º com <b>${f1(ult.g)}</b> (${mediaPts(ult.g)} de 20 no barema). Ainda não chega a 89,5.</p>`) }
+      const metas=[b.pc+1,b.pc+2,b.pc+3,8,12].filter((p,i,a)=>p<=12&&p>b.pc&&a.indexOf(p)===i).map(p=>[p,precisaAte(b,p)]);
+      L.push('<p><b>Média necessária em todos os períodos até:</b></p><p>'+metas.map(([p,v])=>`${p}º: <b>${v>100?'impossível':f1(Math.max(v,0))}</b>${v>DUR&&v<=100?' (muito difícil)':''}`).join(' · ')+'</p>');
+      const realista=metas.find(([,v])=>v<=DUR);
+      L.push(realista?`<p>Mantendo ${DUR} (muito esforço, mas possível), você chega a 90 no fim do ${realista[0]}º período.</p>`:`<p class="no">Nem mantendo ${DUR} em todos os períodos a média chega a 89,5. Para o barema, os 5 pontos da faixa de 90 saem mais fácil com extras (uma extensão já dá 4).</p>`);
+    }
+    L.push(`<p class="no">Do 1º ao ${b.pc}º são ${b.n} disciplinas. A conta trata a média global como média simples das notas.</p>`);
     out.innerHTML=L.join('');
   };
-  x.addEventListener('input',renderMP);
+  pad.addEventListener('input',()=>{ st.simPad=pad.value.trim(); save(); renderMP() });
+  document.getElementById('mpTab').addEventListener('input',e=>{ const i=e.target.closest('input[data-p]'); if(!i) return; st.sim=st.sim||{}; st.sim[i.dataset.p]=i.value.trim(); save();
+    const pos=i.selectionStart, p=i.dataset.p; renderMP(); const n=document.querySelector(`#mpTab input[data-p="${p}"]`); n.focus(); try{n.setSelectionRange(pos,pos)}catch(_){} });
   const _ra2=renderAll; renderAll=function(){ _ra2(); renderMP() };
 }
+/* ===== Outra aba mudou os dados (ex.: o favorito do EduConnect abriu o site em outra aba) ===== */
+addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ st=Object.assign(st,JSON.parse(e.newValue)); document.getElementById('media').value=st.media||''; document.getElementById('pc').value=perConcl()??''; renderAll() }catch(_){} });
 renderAll();
 </script>
 </body>
