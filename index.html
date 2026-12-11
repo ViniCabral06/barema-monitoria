@@ -514,6 +514,50 @@ header{margin-bottom:28px}
 .voa{position:fixed;z-index:70;pointer-events:none;font-size:24px;animation:voa 1100ms cubic-bezier(.23,1,.32,1) forwards}
 @keyframes voa{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-120px) scale(1.2) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.cafe-cup .cup,.steam i,.cafe-fab span{animation:none!important}.voa{display:none}}
+
+/* ===== Retrospectiva: palco único ===== */
+.rx-world{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.rx-par{position:absolute;inset:0;transition:transform 900ms cubic-bezier(0.23,1,0.32,1)}
+.rx-sh{position:absolute;left:0;top:0;width:44vmin;height:44vmin;background-color:var(--c,#9fe0cf);opacity:0;will-change:transform;transition:transform 1300ms cubic-bezier(0.77,0,0.175,1),background-color 1100ms ease,border-color 1100ms ease,opacity 900ms ease}
+.rx-sh.circ{border-radius:50%}
+.rx-sh.blob{border-radius:62% 38% 55% 45% / 48% 60% 40% 52%}
+.rx-sh.ring{background:transparent!important;border:5vmin solid var(--c,#9fe0cf);border-radius:50%}
+.rx-sh.sq{border-radius:22%}
+.rx-sh.pill{width:70vmin;height:22vmin;border-radius:999px}
+.rx-sh.dot{width:9vmin;height:9vmin;border-radius:50%}
+.rx-d{position:absolute;transform:translate(-50%,-50%) rotate(var(--r)) scale(.92);opacity:0;transition:opacity 500ms ease,transform 1200ms cubic-bezier(0.23,1,0.32,1)}
+.rx-d.on{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}
+.rx-d.sai{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(1.08);transition:opacity 280ms ease,transform 340ms ease}
+.rx-d svg{width:100%;height:100%;overflow:visible;animation:flutua 5s ease-in-out infinite;animation-delay:calc(var(--k) * -1.3s)}
+.rx-d path{fill:none;stroke:var(--c);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1400ms cubic-bezier(0.65,0,0.35,1);transition-delay:calc(350ms + var(--k) * 160ms)}
+.rx-d.on path{stroke-dashoffset:0}
+@keyframes flutua{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(3deg)}}
+.rx-ecg{position:absolute;left:0;right:0;bottom:9vh;width:100%;height:12vh}
+.rx-ecg path{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rx-ecg .base{stroke:rgba(238,245,240,.08)}
+.rx-ecg .fio{stroke:#9fe0cf;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1500ms cubic-bezier(0.65,0,0.35,1)}
+.rx-world.fim .fio{stroke:#f6e3b8;animation:bate 1.2s ease-in-out 1.4s infinite}
+@keyframes bate{0%,100%{opacity:1}50%{opacity:.55}}
+.rx-stage,.rx-bars,.rx-x,.rx-hint{z-index:2}
+.rx-s{text-shadow:0 1px 18px rgba(0,0,0,.18)}
+@media (prefers-reduced-motion:reduce){.rx-sh,.rx-par,.rx-d,.rx-d path,.rx-ecg .fio{transition:none!important}.rx-d svg,.rx-world.fim .fio{animation:none!important}}
+.rx-mot{align-self:flex-start;transform-origin:left center;padding:8px 14px;border-radius:12px;background:#f6e3b8;color:#3d2a07;font:600 14px var(--sans);rotate:-2deg;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+
+/* ===== Toasts ===== */
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:min(440px,calc(100% - 28px))}
+.toast{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;background:#123f39;color:#eaf5f1;border-radius:16px;padding:11px 16px;font:500 14px/1.35 var(--sans);box-shadow:0 10px 30px rgba(13,51,46,.25);opacity:0;transform:translateY(16px) scale(.96);transition:opacity 300ms ease,transform 420ms cubic-bezier(0.23,1,0.32,1)}
+.toast.in{opacity:1;transform:none}
+.toast.out{opacity:0;transform:translateY(8px) scale(.98);transition:opacity 200ms ease,transform 200ms ease}
+.toast .te{font-size:20px;display:inline-block;animation:pula 700ms cubic-bezier(0.23,1,0.32,1) 120ms both}
+@keyframes pula{0%{transform:scale(.6) rotate(-20deg)}60%{transform:scale(1.2) rotate(8deg)}100%{transform:none}}
+@media (max-width:640px){.toasts{bottom:calc(84px + env(safe-area-inset-bottom))}}
+/* ===== Indicador das abas ===== */
+.tabs-top{position:relative}
+.tabs-top a{position:relative;z-index:1;background:transparent}
+.tabs-top a[aria-current="true"]{background:transparent;color:var(--accent-ink)}
+.tab-ind{position:absolute;left:0;top:0;height:38px;border-radius:999px;background:var(--accent);transition:transform 380ms cubic-bezier(0.77,0,0.175,1),width 380ms cubic-bezier(0.77,0,0.175,1);z-index:0}
+.tabs-top{background:var(--surface);border-radius:999px;padding:0;width:max-content;max-width:100%}
+@media (prefers-reduced-motion:reduce){.toast,.tab-ind{transition:none}.toast .te{animation:none}}
 </style>
 </head>
 <body>
@@ -686,7 +730,7 @@ header{margin-bottom:28px}
 <nav class="tabbar" aria-label="Seções"><a href="#inicio" data-v="inicio">Início</a><a href="#chances" data-v="chances">Chances</a><a href="#media" data-v="media">Média</a><a href="#materias" data-v="materias">Matérias</a><a href="#retro" data-v="retro">Retro</a></nav>
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="rx" id="rx" role="dialog" aria-modal="true" aria-label="Retrospectiva da monitoria" hidden>
-  <span class="rx-orbit" aria-hidden="true"></span><span class="rx-orbit o2" aria-hidden="true"></span>
+  <div class="rx-world" id="rxWorld" aria-hidden="true"></div>
   <div class="rx-bars" id="rxBars"></div>
   <button class="rx-x" id="rxX" type="button" aria-label="Fechar retrospectiva">×</button>
   <button class="rx-nav rx-prev" id="rxPrev" type="button" aria-label="Voltar"></button>
@@ -2162,6 +2206,12 @@ function montar(){
   if(D.melhor && D.melhor.sobe>0) S.push({tom:6, html:`<p class="rx-k a" style="--i:0">Seu próximo passo</p><h2 class="rx-h">${words(D.melhor.w.t.replace('+1 ','Mais 1 ').replace('Fazer a CPA','Fazer a CPA'))}</h2><p class="rx-p a" style="--i:5">Só isso já melhora sua situação em <b>${D.melhor.sobe} ${D.melhor.sobe>1?'matérias':'matéria'}</b>, com +${fmt(D.melhor.w.d)} pontos de barema.</p>`});
   const top=D.ok.slice(0,2).map(([m])=>m.nome);
   S.push({tom:7, final:true, html:`<p class="rx-k a" style="--i:0">Resumo</p><h2 class="rx-h">${words(top.length?'Suas duas inscrições':'Ainda faltam notas')}</h2><div class="rx-final a" style="--i:4"><div class="wide"><span>${top.length?'Mais fortes agora':'Digite as notas'}</span><b>${top.length?top.map(esc).join(' · '):'Coloque a nota de cada matéria'}</b></div><div><span>Média global</span><b>${D.mv!=null?fmt(D.mv):'–'}</b></div><div><span>Extras</span><b>${fmt(D.xp)}/40</b></div><div><span>Pode tentar</span><b>${D.ok.length}</b></div><div><span>Entraria hoje</span><b>${D.ok.filter(([,a])=>a.nivel>=3).length}</b></div></div><div class="rx-acts a" style="--i:5"><button type="button" data-act="again">Ver de novo</button><button type="button" class="g" data-act="link">Copiar link do site</button><button type="button" class="g" data-act="close">Fechar</button></div><p class="rx-k a" style="--i:6">Feito por Vinícius Cabral</p>`});
+  const MOT=t=>({0:'Bora ver o quanto você já construiu ✨',
+    1:D.mv==null?'':D.mv>=89.5?'Média de 90. Isso é raro, parabéns 🔥':D.mv>=85?'Tá a um passo dos 90 💪':D.mv>=80?'Base forte. Daqui é só subir 📈':'Média se constrói período a período. Você tá no jogo 🎯',
+    2:D.xp>=15?'Currículo de respeito 👏':D.xp>0?'Cada extra é ponto garantido 🧩':'Aqui mora o ponto mais fácil de ganhar 👀',
+    3:D.ok.length>=3?'Opção é o que não falta 🙌':'Uma boa inscrição já muda tudo 🌱',
+    4:'Essa tem a sua cara 🏆',5:'Difícil não é impossível ⛰️',6:'Um passo de cada vez 👣',7:'Agora é com você. Vai dar bom 💚'})[t];
+  S.forEach(sl=>{ const m=MOT(sl.tom); if(!m) return; const p=`<p class="rx-mot a" style="--i:${sl.final?3:8}">${m}</p>`; sl.html=sl.final?sl.html.replace('</h2>','</h2>'+p):sl.html+p });
   return S;
 }
 function countUp(el){
@@ -2195,7 +2245,7 @@ function ir(i){
   if(velho){ velho.classList.add('out'); velho.classList.remove('in'); setTimeout(()=>velho.remove(),340) }
   cur=i; const sl=slides[i];
   rx.style.setProperty('--rx-bg',TONS[sl.tom%TONS.length]);
-  rx.querySelectorAll('.rx-orbit').forEach(o=>{ o.style.setProperty('--rot',(i*47)+'deg'); o.style.setProperty('--sc',1+((i%3)-1)*.06) });
+  window.rxCena&&rxCena(i,slides.length,sl);
   const el=document.createElement('div'); el.className='rx-s'; el.innerHTML=sl.html; stage.appendChild(el);
   void el.offsetWidth;
   requestAnimationFrame(()=>{ el.classList.add('in');
@@ -2207,8 +2257,9 @@ function ir(i){
   barra(i);
   if(sl.final) confete();
 }
+window.rxSlides=()=>slides;
 function abrir(){
-  slides=montar(); lastFocus=document.activeElement;
+  slides=montar(); lastFocus=document.activeElement; window.rxMundo&&rxMundo();
   barsEl.innerHTML=slides.map(()=>'<span class="rx-bar"><i></i></span>').join('');
   stage.innerHTML=''; rx.hidden=false; rx.classList.add('fade'); document.body.style.overflow='hidden';
   requestAnimationFrame(()=>rx.classList.remove('fade'));
@@ -2236,6 +2287,71 @@ stage.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!
 window.atualizarRetroCTA=()=>{ const tem=M.some(m=>num(st.notas[m.nome])!=null); const b=document.getElementById('retroGo'); b.disabled=!tem; b.textContent=tem?'Ver retrospectiva':'Coloque uma nota para liberar' };
 }
 
+/* ===== Retrospectiva: um palco só, que se rearruma a cada story ===== */
+{
+  const rx=document.getElementById('rx'), W=document.getElementById('rxWorld');
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // cores das formas (sobre os fundos escuros de cada story)
+  const COR=['#9fe0cf','#f6e3b8','#f4cfc8','#cdeee3','#7cc4b4','#e9b7a6','#b8d8f0','#ffffff'];
+  // cada cena: 6 formas [x vw, y vh, escala, giro, cor, opacidade]
+  const CENAS=[
+    [[86,18,1.25,0,0,.9],[12,84,1.1,20,1,.85],[92,82,.7,0,3,.5],[8,14,.5,15,2,.8],[70,96,.9,-10,4,.35],[40,6,.18,0,7,.9]],
+    [[50,50,1.9,0,0,.12],[86,16,.55,40,1,.9],[14,88,.8,-15,2,.75],[90,86,.4,0,3,.8],[10,12,.6,30,4,.4],[78,40,.16,0,7,.9]],
+    [[12,20,1.1,45,1,.85],[90,70,1.3,-30,0,.85],[84,10,.5,0,2,.7],[20,92,.55,10,3,.6],[60,100,1.1,0,4,.3],[30,40,.14,0,7,.9]],
+    [[90,30,1.4,10,2,.85],[6,60,.9,0,0,.8],[50,104,1.2,0,3,.4],[14,8,.45,-20,1,.85],[96,96,.6,25,4,.5],[62,14,.2,0,7,.9]],
+    [[50,128,2.3,0,1,.9],[88,12,.6,0,0,.85],[8,20,.7,-30,2,.7],[92,60,.35,0,3,.8],[10,64,.5,15,4,.5],[24,10,.16,0,7,.9]],
+    [[8,82,1.5,-20,5,.85],[92,14,.9,15,2,.85],[96,78,.5,0,1,.7],[50,-6,.8,0,3,.35],[30,100,.45,0,0,.6],[80,46,.18,0,7,.9]],
+    [[94,52,1.3,0,0,.85],[10,18,1,35,6,.8],[18,92,.5,0,1,.85],[70,4,.6,-15,2,.6],[56,100,.7,0,3,.4],[40,30,.15,0,7,.9]],
+    [[50,50,2.6,0,3,.1],[14,16,.9,0,0,.9],[88,86,1,20,1,.9],[90,12,.5,0,2,.85],[8,86,.6,-10,4,.7],[66,24,.2,0,7,.9]]
+  ];
+  // desenhos de traço (viewBox 0 0 100 100)
+  const DES={
+    pulso:'M6 55 H30 L38 30 L48 78 L56 42 L62 55 H94',
+    steto:'M30 12 V36 A20 20 0 0 0 70 36 V12 M50 56 V70 A14 14 0 0 0 78 70 V62 M78 62 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0',
+    estrela:'M50 8 L57 43 L92 50 L57 57 L50 92 L43 57 L8 50 L43 43 Z',
+    livro:'M12 26 Q32 14 50 26 Q68 14 88 26 V82 Q68 70 50 82 Q32 70 12 82 Z M50 26 V82',
+    lista:'M26 14 H74 V90 H26 Z M40 8 H60 V20 H40 Z M36 44 L44 52 L60 36 M36 70 H64',
+    trofeu:'M30 14 H70 V34 A20 20 0 0 1 30 34 Z M30 20 H18 A12 12 0 0 0 30 40 M70 20 H82 A12 12 0 0 1 70 40 M50 54 V70 M38 70 H62 V86 H38 Z',
+    montanha:'M8 86 L38 34 L52 54 L66 38 L92 86 Z M66 38 V12 L82 18 L66 24',
+    seta:'M12 74 Q40 22 74 42 M60 30 L76 43 L60 54',
+    coracao:'M50 84 C18 62 8 40 24 27 C35 18 47 24 50 34 C53 24 65 18 76 27 C92 40 82 62 50 84 Z',
+    brilho:'M50 20 V40 M50 60 V80 M20 50 H40 M60 50 H80 M30 30 L40 40 M60 60 L70 70 M70 30 L60 40 M40 60 L30 70',
+    capelo:'M8 40 L50 22 L92 40 L50 58 Z M24 48 V68 Q50 82 76 68 V48 M92 40 V62'
+  };
+  // desenhos de cada cena: [nome, x vw, y vh, tamanho vmin, giro, cor]
+  const DOOD=[
+    [['pulso',22,26,22,-8,0],['estrela',80,70,14,10,1],['brilho',14,72,10,0,3]],
+    [['steto',80,72,24,12,1],['brilho',18,18,12,0,0]],
+    [['livro',82,24,22,-10,2],['estrela',16,78,12,0,1]],
+    [['lista',84,74,22,8,3],['brilho',12,20,12,0,1],['estrela',62,10,9,0,0]],
+    [['trofeu',80,26,24,-6,1],['brilho',16,80,12,0,0],['estrela',90,60,9,0,3]],
+    [['montanha',20,78,26,0,0],['seta',82,22,18,20,1]],
+    [['seta',76,74,22,-18,3],['capelo',18,20,20,-10,1]],
+    [['coracao',84,22,18,10,2],['capelo',12,90,18,8,0],['brilho',70,84,12,0,1],['estrela',30,14,10,0,3]]
+  ];
+  const ECG='M0 60 H120 L135 60 L145 30 L158 92 L170 44 L180 60 H330 L345 60 L355 24 L368 96 L380 40 L390 60 H560 L575 60 L585 28 L598 94 L610 42 L620 60 H790 L805 60 L815 22 L828 98 L840 38 L850 60 H1000';
+  let formas=[], doodles=null, linha=null, par=null;
+  window.rxMundo=()=>{
+    W.innerHTML=`<div class="rx-par">${['circ','blob','ring','sq','pill','dot'].map(k=>`<i class="rx-sh ${k}"></i>`).join('')}<div class="rx-dood"></div></div><svg class="rx-ecg" viewBox="0 0 1000 120" preserveAspectRatio="none"><path class="base" d="${ECG}"/><path class="fio" pathLength="1" d="${ECG}"/></svg>`;
+    formas=[...W.querySelectorAll('.rx-sh')]; doodles=W.querySelector('.rx-dood'); linha=W.querySelector('.fio'); par=W.querySelector('.rx-par');
+  };
+  window.rxCena=(i,n,sl)=>{
+    if(!formas.length) rxMundo();
+    const c=CENAS[sl.tom%CENAS.length];
+    const mob=innerWidth<700;
+    formas.forEach((el,j)=>{ let [x,y,s,r,ci,o]=c[j]; if(mob&&j<5){ s*=.8; o=Math.min(o,.55); x=x<50?Math.min(x,14):Math.max(x,86) } el.style.transform=`translate(${x}vw,${y}vh) translate(-50%,-50%) rotate(${r}deg) scale(${s})`; el.style.setProperty('--c',COR[ci]); el.style.opacity=o });
+    // o fio do batimento avança a cada story: um traço só, do começo ao fim
+    linha.style.strokeDashoffset=1-(i+1)/n; W.classList.toggle('fim',!!sl.final);
+    // troca os desenhos: os velhos somem rápido, os novos se desenham
+    [...doodles.children].forEach(d=>{ d.classList.add('sai'); setTimeout(()=>d.remove(),360) });
+    (DOOD[sl.tom%DOOD.length]||[]).forEach(([nm,x,y,t,r,ci],k)=>{
+      const g=document.createElement('div'); g.className='rx-d'; g.style.cssText=`left:${x}vw;top:${y}vh;width:${t}vmin;height:${t}vmin;--r:${r}deg;--c:${COR[ci]};--k:${k}`;
+      g.innerHTML=`<svg viewBox="0 0 100 100"><path pathLength="1" d="${DES[nm]}"/></svg>`; doodles.appendChild(g);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>g.classList.add('on'))) });
+  };
+  // o palco segue o dedo/mouse de leve (decorativo)
+  rx.addEventListener('pointermove',e=>{ if(RM||!par) return; const dx=(e.clientX/innerWidth-.5), dy=(e.clientY/innerHeight-.5); par.style.transform=`translate(${dx*-18}px,${dy*-14}px)` });
+}
 /* ===== EduConnect: lê a Grade Curricular do Portal do Aluno (TOTVS RM) ===== */
 const EDU_API = /vercel\.app$/.test(location.hostname) ? '/api/edu' : 'https://barema-monitoria.vercel.app/api/edu';
 function aplicarGrade(L,atual){
@@ -2279,7 +2395,7 @@ function aplicarGrade(L,atual){
       const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
       if(!r.ok||j.erro){ msg(j.erro||'Não consegui entrar. Confira usuário e senha.'); return }
       document.getElementById('eduPass').value='';
-      { const r=aplicarGrade(j.lista,j.atual); msg(r.msg); r.ok&&window.cafeDepoisDeImportar&&cafeDepoisDeImportar() }
+      { const r=aplicarGrade(j.lista,j.atual); msg(r.msg); r.ok&&window.aoImportar&&aoImportar() }
     }catch(_){ msg('Não consegui falar com o servidor agora. Tente de novo ou use o favorito.') }
     finally{ b.disabled=false; b.removeAttribute('aria-busy'); b.textContent='Entrar e puxar minhas notas' }
   });
@@ -2300,7 +2416,7 @@ function aplicarGrade(L,atual){
     if(d.tipo==='edu-grade'&&Array.isArray(d.lista)&&d.lista.length<5000) r=aplicarGrade(d.lista,Array.isArray(d.atual)?d.atual:[]);
     else if(d.tipo==='educonnect'&&typeof d.texto==='string'&&d.texto.length<2e6){ const x=importarTexto(d.texto); r={ok:x.ok,msg:x.msg} }
     else return;
-    msg(r.msg); irPara('inicio'); r.ok&&window.cafeDepoisDeImportar&&cafeDepoisDeImportar();
+    msg(r.msg); irPara('inicio'); r.ok&&window.aoImportar&&aoImportar();
     document.getElementById('secDados').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
   if(location.hash==='#edu') history.replaceState(null,'',location.pathname);
@@ -2416,7 +2532,7 @@ function aplicarGrade(L,atual){
 {
   const f1=v=>fmt(Math.round(v*10)/10), DUR=92, esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const pad=document.getElementById('mpPad'), pint=document.getElementById('mpInt');
-  const abertos=new Set();
+  const abertos=new Set(); let mpUser=false, mpHit=null;
   const intVal=()=>num(st.simInt)??100;
   const nomes=p=>(st.futuras||{})[p]||[];
   const qtd=p=>nomes(p).length||DISC_POR_PER[p-1];
@@ -2442,6 +2558,8 @@ function aplicarGrade(L,atual){
     if(document.activeElement!==pint) pint.value=st.simInt||'';
     if(!b){ tab.innerHTML=''; res.innerHTML=''; out.innerHTML='<p class="no">Puxe as notas do EduConnect ou preencha a média e o período em Seus dados.</p>'; return }
     const rows=caminho(b), r8=rows.find(r=>r.p===8), rF=rows.at(-1), hit=rows.find(r=>r.g!=null&&r.g>=89.5);
+    if(mpUser){ mpUser=false; if(hit&&hit.p!==mpHit&&Math.floor(b.mv+.5)<90) window.toast&&toast(`Nesse ritmo você chega a 90 no fim do ${hit.p}º período`,'🎯'); }
+    mpHit=hit?hit.p:null;
     const chip=(l,v,extra='')=>`<div class="mr"><span>${l}</span><b class="num">${v==null?'–':f1(v)}</b>${v!=null?`<small>${mediaPts(v)} de 20${extra}</small>`:''}</div>`;
     res.innerHTML=chip('Hoje',b.mv)+(r8&&b.pc<8?chip('Fim do 8º',r8.g):'')+chip('Fim do curso',rF?rF.g:b.mv);
     tab.innerHTML=rows.map(r=>{ const ab=abertos.has(r.p), d=(st.simDisc||{})[r.p]||{}, nm=nomes(r.p), temD=Object.values(d).some(v=>num(v)!=null);
@@ -2458,12 +2576,12 @@ function aplicarGrade(L,atual){
     }
     out.innerHTML=L.join('');
   };
-  pad.addEventListener('input',()=>{ st.simPad=pad.value.trim(); save(); renderMP() });
+  pad.addEventListener('input',()=>{ st.simPad=pad.value.trim(); save(); mpUser=true; renderMP() });
   pint.addEventListener('input',()=>{ st.simInt=pint.value.trim(); save(); renderMP() });
   const tab=document.getElementById('mpTab');
   tab.addEventListener('input',e=>{ const i=e.target.closest('input[data-p]'); if(!i) return; const p=i.dataset.p, di=i.dataset.i;
     if(di!=null){ st.simDisc=st.simDisc||{}; (st.simDisc[p]=st.simDisc[p]||{})[di]=i.value.trim() } else { st.sim=st.sim||{}; st.sim[p]=i.value.trim() }
-    save(); const pos=i.selectionStart; renderMP();
+    save(); const pos=i.selectionStart; mpUser=true; renderMP();
     const n=tab.querySelector(di!=null?`input[data-p="${p}"][data-i="${di}"]`:`input[data-p="${p}"]:not([data-i])`); if(n){ n.focus(); try{n.setSelectionRange(pos,pos)}catch(_){} } });
   tab.addEventListener('click',e=>{ const a=e.target.closest('[data-abre]'), l=e.target.closest('[data-limpa]');
     if(a){ const p=+a.dataset.abre; abertos.has(p)?abertos.delete(p):abertos.add(p); renderMP(); const x=tab.querySelector(`[data-abre="${p}"]`); x&&x.focus() }
@@ -2532,6 +2650,49 @@ irPara(location.hash.slice(1));
   if(pode()){ let ativo=0, t=null; const tick=()=>{ if(document.visibilityState==='visible') ativo+=5; if(ativo>=60&&pode()){ clearInterval(t); abrir() } }; t=setInterval(tick,5000);
     window.cafeDepoisDeImportar=()=>{ if(pode()) setTimeout(()=>{ if(pode()) { clearInterval(t); abrir() } },9000) } }
   }
+}
+/* ===== Mensagens curtas de incentivo (toasts) ===== */
+{
+  const box=document.createElement('div'); box.className='toasts'; box.setAttribute('aria-live','polite'); document.body.appendChild(box);
+  const ult={};
+  window.toast=(txt,emo='✨',chave)=>{ const k=chave||txt; if(ult[k]&&Date.now()-ult[k]<5000) return; ult[k]=Date.now();
+    const t=document.createElement('div'); t.className='toast'; t.innerHTML=`<span class="te" aria-hidden="true">${emo}</span><span>${txt}</span>`;
+    box.appendChild(t); while(box.children.length>3) box.firstChild.remove();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('in')));
+    let resta=3600, t0=Date.now(), h=null;
+    const sai=()=>{ t.classList.remove('in'); t.classList.add('out'); setTimeout(()=>t.remove(),240) };
+    const conta=()=>{ t0=Date.now(); h=setTimeout(sai,resta) }; conta();
+    t.addEventListener('pointerenter',()=>{ clearTimeout(h); resta-=Date.now()-t0 }); t.addEventListener('pointerleave',conta);
+    t.addEventListener('click',()=>{ clearTimeout(h); sai() });
+  };
+  const frase=mv=>mv>=89.5?['Média de 90. Nível absurdo!','🔥']:mv>=85?['Você tá pertinho dos 90','✨']:mv>=80?['Base sólida. Agora é só subir','💪']:['Todo período é uma chance de subir','📈'];
+  window.aoImportar=()=>{ const mv=num(st.media); if(mv!=null){ const [f,e]=frase(mv); setTimeout(()=>toast(`Notas puxadas! ${f}`,e),400) } window.cafeDepoisDeImportar&&cafeDepoisDeImportar() };
+  // atividades extras
+  let antes=null;
+  const ex=document.getElementById('extras');
+  ex.addEventListener('click',e=>{ if(!e.target.closest('button')) return; const mv=num(st.media); antes={xp:extrasPts(st.ex),niv:M.map(m=>avaliar(m,st.ex,mv).nivel)} },true);
+  ex.addEventListener('click',e=>{ if(!antes||!e.target.closest('button')) return; const mv=num(st.media), xp=extrasPts(st.ex), d=xp-antes.xp;
+    if(d>0){ const sobe=M.filter((m,i)=>{ const a=avaliar(m,st.ex,mv); return a.nota!=null&&!a.elim&&a.nivel>antes.niv[i] }).length;
+      toast(`+${fmt(d)} no barema${sobe?`. Melhora ${sobe} matéria${sobe>1?'s':''}`:''}`, d>=4?'🎉':'✅', 'ex') }
+    antes=null });
+  // nota alta digitada
+  const vistas=new Set(); let tN=null;
+  document.getElementById('rows').addEventListener('input',e=>{ const n=e.target.dataset.nota; if(!n) return; clearTimeout(tN);
+    tN=setTimeout(()=>{ const v=num(st.notas[n]); if(v!=null&&v>=90&&!vistas.has(n)){ vistas.add(n); toast('Nota de 90+ vale os 40 pontos máximos nessa matéria','💯') } },900) });
+  // favoritar
+  document.addEventListener('click',e=>{ const b=e.target.closest('[data-star]'); if(!b) return; const n=b.dataset.star; setTimeout(()=>{ if(st.fav&&st.fav[n]) toast('Favoritada. O plano dela está em Onde você entra','⭐','fav') },0) });
+  // primeira visita
+  try{ if(!localStorage.getItem('barema-oi')){ localStorage.setItem('barema-oi','1'); setTimeout(()=>toast('Comece puxando suas notas do EduConnect','👋'),1200) } }catch(_){}
+}
+/* ===== Troca de aba: indicador que desliza e entrada em cascata ===== */
+{
+  const nav=document.querySelector('.tabs-top'), ind=document.createElement('span'); ind.className='tab-ind'; nav.prepend(ind);
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches; let primeira=true;
+  const mover=()=>{ const a=nav.querySelector('a[aria-current="true"]'); if(!a) return; ind.style.width=a.offsetWidth+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; if(primeira){ ind.style.transition='none'; requestAnimationFrame(()=>ind.style.transition=''); primeira=false } };
+  const _ir=irPara; irPara=function(v,rolar){ const antes=document.body.dataset.view; _ir(v,rolar); mover();
+    if(!RM&&antes&&antes!==document.body.dataset.view){ const vw=document.querySelector(`.view[data-view="${document.body.dataset.view}"]`);
+      [...vw.children].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,delay:i*55,easing:'cubic-bezier(0.23,1,0.32,1)',fill:'backwards'})) } };
+  addEventListener('resize',mover); document.fonts&&document.fonts.ready.then(mover); mover();
 }
 /* ===== Outra aba mudou os dados (ex.: o favorito do EduConnect abriu o site em outra aba) ===== */
 addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ st=Object.assign(st,JSON.parse(e.newValue)); document.getElementById('media').value=st.media||''; document.getElementById('pc').value=perConcl()??''; renderAll() }catch(_){} });
