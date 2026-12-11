@@ -101,7 +101,15 @@ export default async function handler(req, res) {
     if (!ctxs.length) return res.status(502).json({ erro: 'Entrei no portal, mas não achei seu curso.' });
     const med = ctxs.filter(c => /medic/i.test(c.NOMECURSO || ''));
     const ctx = (med.length ? med : ctxs).sort((a, b) => (b.IDPERLET || 0) - (a.IDPERLET || 0))[0];
-    await chamar(pote, 'TOTVSEducacional/Contexto/Selecao', { method: 'POST', body: JSON.stringify(ctx) });
+    // o portal não reenvia o contexto cru: monta este objeto (igual ao setContextoWithIdContextoAluno do portal)
+    const selecao = {
+      CodColigada: ctx.CODCOLIGADA, CodFilial: ctx.CODFILIAL, CodTipoCurso: ctx.CODTIPOCURSO,
+      IdContextoAluno: ctx.IDCONTEXTOALUNO, IdHabilitacaoFilial: ctx.IDHABILITACAOFILIAL,
+      IdPerlet: ctx.IDPERLET, RA: ctx.RA,
+      AcessoDadosAcademicos: ctx.ACESSODADOSACADEMICOS == 'S',
+      AcessoDadosFinanceiros: ctx.ACESSODADOSFINANCEIROS == 'S'
+    };
+    await chamar(pote, 'TOTVSEducacional/Contexto/Selecao', { method: 'POST', body: JSON.stringify(selecao), headers: { 'Content-Type': 'application/json;charset=utf-8' } });
 
     // 4. Grade curricular com todos os períodos
     const jGrade = await json(await chamar(pote, 'TOTVSEducacional/GradeCurricular/EnsinoSuperior', { method: 'GET' }));
