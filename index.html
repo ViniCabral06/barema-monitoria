@@ -306,8 +306,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:80ch}
 .sheet-bg{display:none}
 @media (max-width:640px){
   .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:#123f39;border-radius:999px;padding:6px;gap:4px}
-  .tabbar a{display:flex;align-items:center;justify-content:center;height:44px;border-radius:999px;color:#b7cfc7;font:600 13px var(--sans);text-decoration:none;transition:background-color 200ms ease,color 200ms ease,transform 120ms var(--ease-out);-webkit-tap-highlight-color:transparent}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:#123f39;border-radius:999px;padding:6px;gap:4px}
+  .tabbar a{display:flex;align-items:center;justify-content:center;height:44px;border-radius:999px;color:#b7cfc7;font:600 12.5px var(--sans);text-decoration:none;transition:background-color 200ms ease,color 200ms ease,transform 120ms var(--ease-out);-webkit-tap-highlight-color:transparent}
   .tabbar a[aria-current="true"]{background:#cdeee3;color:#0d332e}
   .tabbar a:active{transform:scale(.95)}
   section,aside,.panel{scroll-margin-top:12px}
@@ -366,34 +366,202 @@ select.inp{text-align:left;padding-right:6px}
 .edu form p{margin-top:8px}
 .edu-alt{margin-top:12px;font-size:13px}
 .edu-alt summary{cursor:pointer;color:var(--accent);font-weight:500}
+
+/* ===== Layout novo: painéis recolhíveis, dados no topo, simulador ===== */
+.hd-top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.hd-top .sp{flex:1}
+.assina-top{font:400 17px/1.2 var(--serif);color:var(--muted)}
+.btn.btn-sm{height:30px;font-size:12.5px;padding:0 12px}
+.fold>.ph{cursor:pointer;user-select:none}
+.fold-b{margin-left:2px;width:30px;height:30px;flex:none;border:0;border-radius:50%;background:var(--surface-2);color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:transform 120ms var(--ease-out),background-color 160ms ease}
+.fold-b:active{transform:scale(.94)}
+.fold-b svg{transition:transform 200ms var(--ease-out)}
+.fold.is-closed .fold-b svg{transform:rotate(-90deg)}
+.fold.is-closed>:not(.ph){display:none}
+.fold.is-closed>.ph{margin-bottom:0}
+.fold.is-closed>.ph .seg,.fold.is-closed>.ph .ph-note{display:none}
+.ph-note{margin:0}
+.dados{display:grid;grid-template-columns:3fr 2fr;gap:var(--gap);align-items:start}
+.dados .edu{margin:0}
+.manual h3{font:600 15px var(--sans);margin:14px 0 8px}
+.manual .h{margin-top:2px}
+.alt-t{margin:10px 0 0}
+.edu-alt .btn-imp{margin-top:12px;width:100%}
+.edu-alt .imp{margin-top:10px}
+#det{position:sticky;top:16px}
+#exPanel .ph b{font-size:18px;font-weight:400}
+footer .fine{margin-top:6px}
+footer .fine summary{cursor:pointer;color:var(--accent);font-weight:500;width:max-content}
+footer .fine ul{margin:8px 0 0;padding-left:18px;line-height:1.55}
+details.fav>summary{list-style:none;cursor:pointer}
+details.fav>summary::-webkit-details-marker{display:none}
+details.fav .chev{color:var(--muted);flex:none;transition:transform 200ms var(--ease-out)}
+details.fav:not([open]) .chev{transform:rotate(-90deg)}
+.mp-body{display:grid;grid-template-columns:minmax(280px,5fr) 7fr;gap:calc(var(--gap) + 8px);align-items:start}
+.mp-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mp-list{margin:0!important}
+.mp-res .mr{flex:1;min-width:0}
+.mp-res{display:flex;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
+.mr{background:var(--raised);border-radius:14px;padding:10px 14px;min-width:120px;display:flex;flex-direction:column;gap:2px}
+.mr span{font-size:12px;color:var(--muted)}
+.mr b{font-size:24px;font-weight:400;line-height:1.1}
+.mr small{font-size:12px;color:var(--muted)}
+.mp-list{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.mpr{display:grid;grid-template-columns:minmax(110px,1fr) 76px 64px auto;align-items:center;gap:10px;background:var(--raised);border-radius:12px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.mpr-p{font-weight:600;font-size:14px;display:flex;flex-direction:column;line-height:1.2}
+.mpr-p small{font-weight:400;font-size:12px;color:var(--muted)}
+.mpr input,.mpd input{width:100%;height:34px;font-size:15px;border:1px solid var(--control);border-radius:8px;background:var(--surface);text-align:right;padding:0 8px}
+.mpr-g{text-align:right;font-size:15px}
+.mpr.hit .mpr-g{color:var(--accent);font-weight:600}
+.mpr-b{border:0;background:none;color:var(--accent);font:500 13px var(--sans);cursor:pointer;padding:6px 4px;justify-self:end}
+.mpd{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 12px;padding:6px 0 2px}
+.mpd-i{display:grid;grid-template-columns:1fr 68px;gap:8px;align-items:center;font-size:13px}
+.mpd-i span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk{grid-column:1/-1;justify-self:start;border:0;background:none;color:var(--muted);font:500 12.5px var(--sans);cursor:pointer;text-decoration:underline;padding:4px 0}
+.mp-o p{margin-top:4px}
+.mp-o .ok{color:var(--accent)}
+.mp-h{color:var(--muted);margin-top:10px!important}
+.mp-m{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:6px}
+.mp-m li{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mp-m li span{flex:1;min-width:180px}
+.mp-m b{font-size:18px;font-weight:500}
+.mp-m i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2)}
+.mp-m i.bad{color:#9b3b2f}.mp-m i.hard{color:#8a6a1c}.mp-m i.ok{color:var(--accent)}
+@media (max-width:860px){.mp-body{grid-template-columns:1fr}.dados{grid-template-columns:1fr}.manual h3{margin-top:4px}}
+@media (max-width:640px){
+  .mp-top{grid-template-columns:1fr 1fr}
+  .mpr{grid-template-columns:1fr 70px 52px;row-gap:4px}
+  .mpr-b{grid-column:1/-1;justify-self:start;padding:2px 0}
+  .mpd{grid-template-columns:1fr}
+  .assina-top{font-size:15px}
+  #det{position:fixed;top:auto}
+}
+
+/* ===== Abas ===== */
+.tabs-top{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+.tabs-top a{height:38px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;background:var(--surface);color:var(--muted);font:500 14px var(--sans);text-decoration:none;transition:background-color 160ms ease,color 160ms ease,transform 120ms var(--ease-out)}
+.tabs-top a:hover{color:var(--text)}
+.tabs-top a:active{transform:scale(.97)}
+.tabs-top a[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
+.view[hidden]{display:none!important}
+body:not([data-view="inicio"]) #greet,body:not([data-view="inicio"]) #greetSub{display:none}
+body:not([data-view="inicio"]) .tabs-top{margin-top:4px}
+.view>section:first-child{margin-top:0!important}
+header{margin-bottom:28px}
+.atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.atalho{background:var(--surface);border-radius:var(--radius-card);padding:18px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:6px;min-height:112px;transition:transform 140ms var(--ease-out),background-color 160ms ease}
+.atalho:hover{background:var(--raised)}
+.atalho:active{transform:scale(.98)}
+.atalho b{font:400 22px/1.15 var(--serif)}
+.atalho span{font-size:13px;color:var(--muted)}
+.retro-cta{margin-top:0}
+@media (min-width:861px){#extras{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
+@media (max-width:860px){.atalhos{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.tabs-top{display:none}.atalho b{font-size:19px}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
+    <div class="hd-top"><span class="assina-top">Feito por Vinícius Cabral</span><span class="sp"></span><button class="btn btn-sm" id="dobraTudo" type="button">Recolher tudo</button></div>
     <h1 id="greet">Coloque suas notas e veja onde você entra.</h1>
-    <p class="sub" id="greetSub">Monitoria FCMMG · Medicina. As notas de corte vêm dos resultados oficiais de 2025/2 e 2026/2, e o barema segue o edital 2026/2.</p>
+    <p class="sub" id="greetSub">Monitoria FCMMG · Medicina. Cortes de 2025/2 e 2026/2, barema do edital 2026/2.</p>
+    <nav class="tabs-top" aria-label="Seções"><a href="#inicio" data-v="inicio">Início</a><a href="#chances" data-v="chances">Onde você entra</a><a href="#media" data-v="media">Média</a><a href="#materias" data-v="materias">Matérias</a><a href="#retro" data-v="retro">Retrospectiva</a></nav>
   </header>
-
+  <div class="view" data-view="inicio">
   <section class="grid" aria-label="Resumo">
-    <div class="tile s3"><span class="lbl">Média global</span><span class="val num" id="tMedia">–</span><span class="cap" id="tMediaCap">Preencha ao lado</span></div>
+    <div class="tile s3"><span class="lbl">Média global</span><span class="val num" id="tMedia">–</span><span class="cap" id="tMediaCap">Preencha em Seus dados</span></div>
     <div class="tile s3"><span class="lbl">Atividades extras</span><span class="val num" id="tExtras">0<small>/40</small></span><span class="cap" id="tExtrasCap">IC, extensão, artigos, CPA…</span></div>
-    <div class="tile s3"><span class="lbl">Matérias em que você entraria</span><span class="val num" id="tEntra">–</span><span class="cap" id="tEntraCap">pelas notas de corte de 2026/2</span></div>
-    <div class="tile s3"><span class="lbl">Matérias com nota digitada</span><span class="val num" id="tNotas">0</span><span class="cap">o edital deixa você se inscrever em até 2</span></div>
+    <div class="tile s3"><span class="lbl">Matérias em que você entraria</span><span class="val num" id="tEntra">–</span><span class="cap" id="tEntraCap">pelos cortes de 2026/2</span></div>
+    <div class="tile s3"><span class="lbl">Matérias com nota</span><span class="val num" id="tNotas">0</span><span class="cap">dá para se inscrever em até 2</span></div>
   </section>
-
-  <section class="panel" id="logPanel" style="margin-top:var(--gap)" aria-labelledby="logT">
-    <div class="ph"><h2 id="logT">Onde você pode se inscrever</h2><span class="chip num" id="logCnt">0</span><span class="sp"></span><span class="note" style="margin:0">Toda matéria com nota 75 ou mais, da mais forte para a mais difícil</span></div>
+  <section class="panel" id="secDados" aria-labelledby="dadosT">
+    <div class="ph"><h2 id="dadosT">Seus dados</h2><span class="sp"></span><button class="btn btn-sm" id="limpar" type="button">Limpar</button></div>
+    <div class="dados">
+      <div class="edu" id="edu">
+        <h3>Puxar notas do EduConnect</h3>
+        <form id="eduLogin" autocomplete="on">
+          <div class="two">
+            <div class="f"><label for="eduUser">Usuário (RA)</label><input class="inp" id="eduUser" name="username" autocomplete="username" inputmode="text" style="text-align:left"></div>
+            <div class="f"><label for="eduPass">Senha do portal</label><input class="inp" id="eduPass" name="password" type="password" autocomplete="current-password" style="text-align:left"></div>
+          </div>
+          <button class="btn btn-pri" id="eduEntrar" type="submit" style="width:100%;height:42px">Entrar e puxar minhas notas</button>
+          <p>A senha não é guardada. As notas ficam só neste aparelho.</p>
+        </form>
+        <p class="edu-ok" id="eduMsg" aria-live="polite"></p>
+        <details class="edu-alt"><summary>Outras formas de puxar as notas</summary>
+          <p class="alt-t">Pelo favorito, sem digitar a senha aqui (no PC):</p>
+          <ol>
+            <li>Arraste o botão para a barra de favoritos.</li>
+            <li>Entre no Portal do Aluno.</li>
+            <li>Clique no favorito.</li>
+          </ol>
+          <div class="edu-row"><a class="edu-bm" id="eduBm" href="#" title="Arraste para a barra de favoritos">Notas → Barema</a><button class="btn" id="eduCopy" type="button">Copiar código</button></div>
+          <button class="btn btn-imp" id="impAbrir" type="button" aria-expanded="false" aria-controls="imp">Colar o texto da página</button>
+          <div id="imp" class="imp" hidden>
+            <p class="f h">Em cada período do EduConnect: Ctrl+A, Ctrl+C e cole aqui.</p>
+            <textarea id="impTxt" class="inp ta" rows="5" placeholder="Cole aqui o texto da página de notas"></textarea>
+            <div class="imp-a"><button class="btn btn-pri" id="impOk" type="button">Importar</button><button class="btn" id="impX" type="button">Fechar</button></div>
+            <p class="note" id="impMsg" aria-live="polite"></p>
+          </div>
+        </details>
+      </div>
+      <div class="manual">
+        <h3>Ou preencha à mão</h3>
+        <div class="two">
+          <div class="f"><label for="media">Média global</label><input class="inp" id="media" inputmode="decimal" placeholder="ex. 86,4"></div>
+          <div class="f"><label for="pc">Concluí até o</label><select class="inp" id="pc"><option value="">escolha</option><option value="1">1º período</option><option value="2">2º período</option><option value="3">3º período</option><option value="4">4º período</option><option value="5">5º período</option><option value="6">6º período</option><option value="7">7º período</option><option value="8">8º período</option><option value="9">9º período</option><option value="10">10º período</option><option value="11">11º período</option><option value="12">12º período</option></select></div>
+        </div>
+        <p class="f h">89,5 já arredonda para 90.</p>
+      </div>
+    </div>
+  </section>
+    <section class="panel fold" id="exPanel" style="margin-top:var(--gap)">
+      <div class="ph"><h2>O que você já fez que pontua</h2><span class="sp"></span><b class="num" id="extrasSum">0 / 40</b></div>
+      <div id="extras"></div>
+    </section>
+  <section class="atalhos" aria-label="Ferramentas" style="margin-top:var(--gap)">
+    <a class="atalho" href="#chances"><b>Onde você entra</b><span>Matérias, favoritas e o plano para cada uma</span></a>
+    <a class="atalho" href="#media"><b>Simulador da média</b><span>Quanto tirar em cada período para chegar a 90</span></a>
+    <a class="atalho" href="#materias"><b>Suas matérias</b><span>Barema e cortes de cada matéria</span></a>
+    <a class="atalho" href="#retro"><b>Retrospectiva</b><span>Um resumo animado das suas chances</span></a>
+  </section>
+  </div>
+  <div class="view" data-view="chances" hidden>
+  <section class="panel fold" id="logPanel" aria-labelledby="logT">
+    <div class="ph"><h2 id="logT">Onde você pode se inscrever</h2><span class="chip num" id="logCnt">0</span><span class="sp"></span><span class="note ph-note">da mais forte para a mais difícil</span></div>
     <div id="log"></div>
   </section>
-
-  <section class="panel" id="favPanel" style="margin-top:var(--gap)" aria-labelledby="favT">
-    <div class="ph"><h2 id="favT">Suas favoritas</h2><span class="chip num" id="favCnt">0</span><span class="sp"></span><span class="note" style="margin:0">O caminho mais curto para entrar em cada uma</span></div>
+  <section class="panel fold" id="favPanel" style="margin-top:var(--gap)" aria-labelledby="favT">
+    <div class="ph"><h2 id="favT">Suas favoritas</h2><span class="chip num" id="favCnt">0</span><span class="sp"></span><span class="note ph-note">toque numa para ver o plano</span></div>
     <div id="favOut"></div>
   </section>
-
-  <section class="grid" style="margin-top:var(--gap)">
-    <div class="panel s8" id="secNotas">
+    <section class="panel fold" id="whatPanel" style="margin-top:var(--gap)">
+      <div class="ph"><h2>E se você somar mais uma atividade?</h2><span class="sp"></span></div>
+      <p class="note" style="margin:-6px 0 12px">Ligue uma para ver o que muda.</p>
+      <div id="whatToggles"></div>
+      <div class="what" id="whatOut" style="margin-top:12px"></div>
+    </section>
+  </div>
+  <div class="view" data-view="media" hidden>
+  <section class="panel fold" id="mpPanel" aria-labelledby="mpT">
+    <div class="ph"><h2 id="mpT">Simulador da média global</h2><span class="sp"></span></div>
+    <div class="mp-body">
+      <div class="mp-side">
+        <div class="mp-top">
+          <div class="f"><label for="mpPad">Períodos de aula</label><input class="inp" id="mpPad" inputmode="decimal" placeholder="ex. 90"></div>
+          <div class="f"><label for="mpInt">Internato (9º–12º)</label><input class="inp" id="mpInt" inputmode="decimal" placeholder="100"></div>
+        </div>
+        <div id="mpRes" class="mp-res"></div>
+        <div id="mpOut" class="mp-o"></div>
+      </div>
+      <div id="mpTab" class="mp-list"></div>
+    </div>
+  </section>
+  </div>
+  <div class="view" data-view="materias" hidden>
+  <section class="grid" style="align-items:start">
+    <div class="panel fold s8" id="secNotas">
       <div class="ph">
         <h2>Suas matérias</h2><span class="chip num" id="cnt">40</span><span class="sp"></span>
         <div class="seg" role="group" aria-label="Filtro">
@@ -405,74 +573,31 @@ select.inp{text-align:left;padding-right:6px}
       </div>
       <div class="rows" id="rows"></div>
     </div>
-
-    <aside class="panel s4" id="secDados" aria-label="Seus dados">
-      <div class="ph"><h2>Seus dados</h2><span class="sp"></span><button class="btn" id="limpar" type="button">Limpar</button></div>
-      <div class="edu" id="edu">
-        <h3>Puxar notas do EduConnect</h3>
-        <form id="eduLogin" autocomplete="on">
-          <div class="two">
-            <div class="f"><label for="eduUser">Usuário (RA)</label><input class="inp" id="eduUser" name="username" autocomplete="username" inputmode="text" style="text-align:left"></div>
-            <div class="f"><label for="eduPass">Senha do portal</label><input class="inp" id="eduPass" name="password" type="password" autocomplete="current-password" style="text-align:left"></div>
-          </div>
-          <button class="btn btn-pri" id="eduEntrar" type="submit" style="width:100%;height:42px">Entrar e puxar minhas notas</button>
-          <p>A senha vai direto para o Portal do Aluno, passando pelo servidor deste site só para fazer o login. Ela não é guardada em lugar nenhum, e as notas ficam só neste aparelho.</p>
-        </form>
-        <details class="edu-alt"><summary>Prefere não digitar a senha aqui?</summary>
-          <ol>
-            <li>Arraste o botão abaixo para a barra de favoritos (no PC).</li>
-            <li>Entre no Portal do Aluno normalmente.</li>
-            <li>Clique no favorito. Ele lê todos os períodos de uma vez e manda para cá.</li>
-          </ol>
-          <div class="edu-row"><a class="edu-bm" id="eduBm" href="#" title="Arraste para a barra de favoritos">Notas → Barema</a><button class="btn" id="eduCopy" type="button">Copiar código</button></div>
-        </details>
-        <p class="edu-ok" id="eduMsg" aria-live="polite"></p>
-      </div>
-      <button class="btn btn-imp" id="impAbrir" type="button" aria-expanded="false" aria-controls="imp">Ou colar o texto da página</button>
-      <div id="imp" class="imp" hidden>
-        <p class="f h">No EduConnect, abra cada período, selecione tudo (Ctrl+A), copie (Ctrl+C) e cole aqui. Pode colar vários períodos de uma vez.</p>
-        <textarea id="impTxt" class="inp ta" rows="6" placeholder="Cole aqui o texto da página de notas"></textarea>
-        <div class="imp-a"><button class="btn btn-pri" id="impOk" type="button">Importar</button><button class="btn" id="impX" type="button">Fechar</button></div>
-        <p class="note" id="impMsg" aria-live="polite"></p>
-      </div>
-      <div class="two">
-        <div class="f"><label for="media">Média global</label><input class="inp" id="media" inputmode="decimal" placeholder="ex. 86,4"></div>
-        <div class="f"><label for="pc">Concluí até o</label><select class="inp" id="pc"><option value="">escolha</option><option value="1">1º período</option><option value="2">2º período</option><option value="3">3º período</option><option value="4">4º período</option><option value="5">5º período</option><option value="6">6º período</option><option value="7">7º período</option><option value="8">8º período</option><option value="9">9º período</option><option value="10">10º período</option><option value="11">11º período</option><option value="12">12º período</option></select></div>
-      </div>
-      <p class="f h" style="margin-top:-6px">A média é arredondada: 89,5 vira 90. O período desempata quando a nota é igual.</p>
-      <div class="mp" id="mp">
-        <h3>Como sua média pode mudar</h3>
-        <p class="mp-l">Coloque quanto você acha que tira em cada período. 89,5 já arredonda para 90.</p>
-        <div class="f"><label for="mpPad">Média que você consegue manter</label><input class="inp" id="mpPad" inputmode="decimal" placeholder="ex. 90"></div>
-        <div id="mpTab"></div>
-        <div id="mpOut" class="mp-o"></div>
-      </div>
-      <div id="extras"></div>
-      <div class="sum"><span>Extras no barema</span><b id="extrasSum">0 / 40</b></div>
-    </aside>
+    <div class="panel s4 det" id="det" aria-live="polite"></div>
   </section>
-
-  <section class="grid" style="margin-top:var(--gap);align-items:start">
-    <div class="panel s6 det" id="det" aria-live="polite"></div>
-    <div class="panel s6">
-      <div class="ph"><h2>E se você somar mais uma atividade?</h2></div>
-      <p class="note" style="margin:-6px 0 12px">Ligue uma opção para ver em quais matérias o resultado muda.</p>
-      <div id="whatToggles"></div>
-      <div class="what" id="whatOut" style="margin-top:12px"></div>
-    </div>
-  </section>
-
+  </div>
+  <div class="view" data-view="retro" hidden>
   <section class="retro-cta" id="secRetro" aria-labelledby="retroT">
     <span class="ring-deco" aria-hidden="true"></span>
-    <div><h2 id="retroT">Sua retrospectiva da monitoria</h2><p id="retroSub">Um resumo animado das suas chances, com a média, os extras, onde você pode se inscrever e suas duas melhores apostas.</p></div>
+    <div><h2 id="retroT">Sua retrospectiva da monitoria</h2><p id="retroSub">Um resumo animado das suas chances.</p></div>
     <button class="retro-btn" id="retroGo" type="button">Ver retrospectiva</button>
   </section>
+  </div>
 
-  <footer><span class="assina">Feito por Vinícius Cabral</span>Os dados ficam só neste navegador. A estimativa usa as notas de corte do último selecionado de cada tipo de vaga. Nas matérias com prova, o corte da 1ª etapa vem do resultado de 2026/1. Quando a nota fica exatamente no corte, o desempate é o período e depois a idade. O edital não diz como arredonda a nota da matéria (89,5, por exemplo), então ela entra sem arredondar. Isto é uma previsão a partir de semestres anteriores, não um resultado oficial.</footer>
+  <footer><span class="assina">Feito por Vinícius Cabral</span>
+    <details class="fine"><summary>Como a conta é feita</summary>
+      <ul>
+        <li>Os dados ficam só neste navegador.</li>
+        <li>O corte de cada vaga é o do último selecionado. Nas matérias com prova, o corte da 1ª etapa vem de 2026/1.</li>
+        <li>Empate no corte: decide o período, depois a idade.</li>
+        <li>A média global é a média simples das notas de todas as disciplinas obrigatórias. Optativas não entram.</li>
+        <li>O edital não diz como arredonda a nota da matéria, então ela entra sem arredondar.</li>
+        <li>É uma previsão a partir de semestres anteriores, não um resultado oficial.</li>
+      </ul>
+    </details>
+  </footer>
 </main>
-<nav class="tabbar" aria-label="Seções">
-  <a href="#secDados" data-tab>Dados</a><a href="#secNotas" data-tab>Notas</a><a href="#logPanel" data-tab>Chances</a><a href="#secRetro" data-tab>Retro</a>
-</nav>
+<nav class="tabbar" aria-label="Seções"><a href="#inicio" data-v="inicio">Início</a><a href="#chances" data-v="chances">Chances</a><a href="#media" data-v="media">Média</a><a href="#materias" data-v="materias">Matérias</a><a href="#retro" data-v="retro">Retro</a></nav>
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="rx" id="rx" role="dialog" aria-modal="true" aria-label="Retrospectiva da monitoria" hidden>
   <span class="rx-orbit" aria-hidden="true"></span><span class="rx-orbit o2" aria-hidden="true"></span>
@@ -1622,7 +1747,7 @@ const DISC_POR_PER=[12,10,11,11,9,8,9,8,2,2,2,2];
 function perConcl(){ const pc=num(st.pc); if(pc!=null) return Math.round(pc); const p=num(st.periodo); return p!=null?Math.max(0,Math.round(p)-1):null }
 function baseMedia(){
   const mv=num(st.media), pc=perConcl(); if(mv==null||!pc) return null;
-  const n=DISC_POR_PER.slice(0,pc).reduce((x,y)=>x+y,0);
+  const n=(st.nConcl&&+st.nConclPc===pc)?st.nConcl:DISC_POR_PER.slice(0,pc).reduce((x,y)=>x+y,0);
   const seq=[DISC_POR_PER[pc]??0,DISC_POR_PER[pc+1]??0];
   if(!seq[0]) return null;
   return {mv,n,k:seq[0],seq,pc};
@@ -1717,7 +1842,7 @@ function renderRows(){
   const ord=[...list].sort((a,b)=>(a.periodo??99)-(b.periodo??99));
   const grupos=[]; ord.forEach(m=>{ const g=m.periodo??0; if(!grupos.length||grupos.at(-1).g!==g) grupos.push({g,ms:[]}); grupos.at(-1).ms.push(m) });
   const chev='<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const html=grupos.map(({g,ms})=>`<details class="grp" data-g="${g}" ${st.fechados[g]?'':'open'}><summary>${chev}${g?g+'º período':'Sem período fixo'} <span class="n">· ${ms.length}</span></summary><div class="gl">${ms.map((m,i)=>rowHTML(m,avaliar(m,st.ex,mediaV),i)).join('')}</div></details>`).join('');
+  const html=grupos.map(({g,ms})=>`<details class="grp" data-g="${g}" ${(st.gAbertos||{})[g]?'open':''}><summary>${chev}${g?g+'º período':'Sem período fixo'} <span class="n">· ${ms.length}</span></summary><div class="gl">${ms.map((m,i)=>rowHTML(m,avaliar(m,st.ex,mediaV),i)).join('')}</div></details>`).join('');
   el.innerHTML = list.length ? html
     : '<p class="empty">Nenhuma matéria com nota ainda. Digite a nota da matéria na lista "Todas".</p>';
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.filtro));
@@ -1757,16 +1882,16 @@ function renderSummary(){ window.atualizarRetroCTA&&atualizarRetroCTA();
   // Saudação a partir dos dados
   const rank=all.filter(([,a])=>a.nivel>=1).sort((x,y)=>y[1].nivel-x[1].nivel || (y[1].folga??-99)-(x[1].folga??-99));
   const g=document.getElementById('greet'), s=document.getElementById('greetSub');
-  if(!rank.length){ g.textContent='Coloque suas notas e veja onde você entra.'; s.innerHTML='Monitoria FCMMG · Medicina. As notas de corte vêm dos resultados oficiais de 2025/2 e 2026/2, e o barema segue o edital 2026/2.'; return }
+  if(!rank.length){ g.textContent='Coloque suas notas e veja onde você entra.'; s.innerHTML='Monitoria FCMMG · Medicina. Cortes de 2025/2 e 2026/2, barema do edital 2026/2.'; return }
   const [m1,a1]=rank[0], top2=rank.slice(0,2).map(([m])=>m.nome);
   g.textContent = a1.nivel>=3 ? `Sua melhor aposta é ${m1.nome}.` : a1.nivel===2 ? `${m1.nome} está na briga.` : `Ainda falta um pouco em ${m1.nome}.`;
-  s.innerHTML = `Base fixa: <b>${mp??0}</b> da média + <b>${fmt(xp)}</b> de extras. ${top2.length>1?`Suas duas inscrições mais fortes seriam <b>${top2[0]}</b> e <b>${top2[1]}</b>.`:'Digite mais notas para comparar as duas inscrições que o edital permite.'}`;
+  s.innerHTML = `Base fixa: <b>${mp??0}</b> da média + <b>${fmt(xp)}</b> de extras. ${top2.length>1?`Suas duas inscrições mais fortes seriam <b>${top2[0]}</b> e <b>${top2[1]}</b>.`:'Digite mais notas para comparar.'}`;
 }
 
 function renderDetail(){
   const el=document.getElementById('det');
   const m=M.find(x=>x.nome===st.sel);
-  if(!m){ el.innerHTML='<div class="ph"><h2>Detalhe da matéria</h2></div><p class="empty">Toque numa matéria da lista para ver o seu barema parte por parte e as notas de corte de cada semestre.</p>'; return }
+  if(!m){ el.innerHTML='<div class="ph"><h2>Detalhe da matéria</h2></div><p class="empty">Toque numa matéria para ver o barema e os cortes.</p>'; return }
   const a=avaliar(m,st.ex,num(st.media));
   const brk = a.b!=null ? `<div class="break">
     <div><span>Nota da matéria</span><b>${a.np}</b></div><div><span>Média global</span><b>${a.mp}</b></div>
@@ -1830,8 +1955,8 @@ function renderLog(){
   const row=([m,a],cls)=>`<tr class="cl ${cls||''}" data-n="${m.nome}" tabindex="0"><td><span class="nm">${m.nome}</span>${m.dica?`<div class="tags">${tagHTML(m)}</div>`:''}</td><td class="c-per">${m.periodo?m.periodo+'º':'–'}</td><td class="c-fmt">${m.tipo===1?'Só barema':'Com prova'}</td><td class="r num">${a.b!=null?fmt(a.b):'–'}</td><td class="c-pre sub2">${precisa(m,a)}</td><td class="r"><span class="pill ${a.cls}">${a.txt}</span></td></tr>`;
   el.innerHTML=`<table class="lg"><thead><tr><th>Matéria</th><th>Período</th><th>Formato</th><th class="r">Seu barema</th><th>O que precisa</th><th class="r">Situação</th></tr></thead><tbody>${ok.map(r=>row(r)).join('')}${out.map(r=>row(r,'out')).join('')}</tbody></table>`;
 }
-document.getElementById('log').addEventListener('click',e=>{ const t=e.target.closest('tr[data-n]'); if(!t) return; select(t.dataset.n); document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'}) });
-document.getElementById('log').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const t=e.target.closest('tr[data-n]'); if(t){ select(t.dataset.n); document.getElementById('det').scrollIntoView({block:'start'}) } } });
+document.getElementById('log').addEventListener('click',e=>{ const t=e.target.closest('tr[data-n]'); if(!t) return; irPara('materias'); select(t.dataset.n); document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'}) });
+document.getElementById('log').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const t=e.target.closest('tr[data-n]'); if(t){ irPara('materias'); select(t.dataset.n); document.getElementById('det').scrollIntoView({block:'start'}) } } });
 function renderAll(){ renderSummary(); renderLog(); renderRows(); renderExtras(); renderDetail(); renderWhat() }
 function refreshComputed(){ renderSummary(); renderLog(); document.querySelectorAll('.row').forEach(r=>updateRow(r.dataset.n)); renderDetail(); renderWhat() }
 
@@ -1847,7 +1972,7 @@ document.getElementById('rows').addEventListener('click',e=>{
   const r=e.target.closest('.row'); if(r) select(r.dataset.n);
 });
 document.getElementById('rows').addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.classList.contains('row')) select(e.target.dataset.n) });
-document.getElementById('rows').addEventListener('toggle',e=>{ const d=e.target; if(!d.classList||!d.classList.contains('grp')) return; st.fechados[d.dataset.g]=!d.open; save() },true);
+document.getElementById('rows').addEventListener('toggle',e=>{ const d=e.target; if(!d.classList||!d.classList.contains('grp')) return; st.gAbertos=st.gAbertos||{}; if(d.open) st.gAbertos[d.dataset.g]=true; else delete st.gAbertos[d.dataset.g]; save() },true);
 function select(n){ st.sel=n; save(); document.querySelectorAll('.row').forEach(r=>r.setAttribute('aria-current',r.dataset.n===n)); renderDetail(); window.abrirFolha&&abrirFolha() }
 document.querySelector('.seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; st.filtro=b.dataset.f; save(); renderRows() });
 document.getElementById('media').addEventListener('input',e=>{ st.media=e.target.value.trim(); save(); refreshComputed() });
@@ -2041,12 +2166,15 @@ function aplicarGrade(L,atual){
   st.media=fmt(Math.round(media*100)/100);
   let pc=0; for(let p=1;p<=12;p++){ const dp=disc.filter(x=>x.p===p); if(dp.length && dp.every(x=>x.e===3)) pc=p; else break }
   if(pc){ st.pc=String(pc); st.periodo=String(pc+1) }
+  st.nConcl=concl.length; st.nConclPc=pc;
+  const tit=t=>String(t).toLowerCase().replace(/(^|\s)(\S)/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E|Em|A|O|À|Ao|Na|No|Nas|Nos|Para)\b/g,w=>w.toLowerCase()).replace(/\b(i{1,3}|iv|vi{0,3}|ix|x)\b/gi,w=>w.toUpperCase()).replace(/^./,c=>c.toUpperCase());
+  st.futuras={}; disc.filter(x=>x.p>pc && x.e!==3).forEach(x=>{ (st.futuras[x.p]=st.futuras[x.p]||[]).push(tit(x.d)) });
   const cpa=L.filter(x=>x.t===4 && x.e===3 && /pesquisas? de avalia/i.test(x.d||'')).length;
   save();
   document.getElementById('media').value=st.media; document.getElementById('pc').value=perConcl()??'';
   renderAll();
   const arred=Math.floor(media+.5);
-  return {ok:true,msg:`Pronto: ${concl.length} disciplinas com nota${parciais?` (${parciais} do período atual, com a nota já lançada; ela ainda pode mudar se houver 2ª chamada ou exame especial)`:''}. Sua média global é ${fmt(Math.round(media*100)/100)} (arredonda para ${arred} no barema)${pc?`, e você concluiu até o ${pc}º período`:''}. ${mon} notas de matérias com monitoria foram preenchidas.${cpa?` Achei ${cpa} ${cpa>1?'participações':'participação'} na avaliação da CPA nas suas atividades complementares; marque a CPA em Extras se a deste semestre estiver feita.`:''}`};
+  return {ok:true,msg:`Pronto: ${concl.length} disciplinas, média ${fmt(Math.round(media*100)/100)} (conta como ${arred}), até o ${pc}º período.${parciais?` ${parciais} notas são do período atual e ainda podem mudar com 2ª chamada ou exame especial.`:''}`};
 }
 {
   const msg=t=>document.getElementById('eduMsg').textContent=t;
@@ -2082,7 +2210,7 @@ function aplicarGrade(L,atual){
     if(d.tipo==='edu-grade'&&Array.isArray(d.lista)&&d.lista.length<5000) r=aplicarGrade(d.lista,Array.isArray(d.atual)?d.atual:[]);
     else if(d.tipo==='educonnect'&&typeof d.texto==='string'&&d.texto.length<2e6){ const x=importarTexto(d.texto); r={ok:x.ok,msg:x.msg} }
     else return;
-    msg(r.msg);
+    msg(r.msg); irPara('inicio');
     document.getElementById('secDados').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
   if(location.hash==='#edu') history.replaceState(null,'',location.pathname);
@@ -2100,11 +2228,7 @@ function aplicarGrade(L,atual){
   det.addEventListener('touchmove',e=>{ if(y0==null) return; const dy=e.touches[0].clientY-y0; if(dy>0){ det.style.transition='none'; det.style.transform=`translateY(${dy}px)` } },{passive:true});
   det.addEventListener('touchend',e=>{ if(y0==null) return; const dy=e.changedTouches[0].clientY-y0; det.style.transition=''; det.style.transform=''; if(dy>90) fechar(); y0=null });
   mq.addEventListener('change',()=>{ if(!mq.matches) fechar() });
-  const tabs=[...document.querySelectorAll('[data-tab]')];
-  const alvos=tabs.map(a=>document.querySelector(a.getAttribute('href')));
-  const marcar=()=>{ let k=0; alvos.forEach((el,i)=>{ if(el.getBoundingClientRect().top<innerHeight*.45) k=i }); tabs.forEach((a,i)=>a.setAttribute('aria-current',i===k)) };
-  addEventListener('scroll',marcar,{passive:true}); marcar();
-  tabs.forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth',block:'start'}) }));
+
 }
 
 /* ===== Favoritas e o caminho para entrar ===== */
@@ -2179,13 +2303,15 @@ function aplicarGrade(L,atual){
     if(m.dica) L.push('<b>Sobre a monitoria:</b> '+esc(m.dica.txt));
     return {a,L};
   }
+  const favAb=new Set();
+  document.getElementById('favOut').addEventListener('toggle',e=>{ const d=e.target; if(!d.dataset||d.dataset.fav==null) return; d.open?favAb.add(d.dataset.fav):favAb.delete(d.dataset.fav) },true);
   window.renderFav=()=>{
     const fav=Object.keys(st.fav||{}).filter(n=>st.fav[n]&&M.some(m=>m.nome===n));
     document.getElementById('favCnt').textContent=fav.length;
     const out=document.getElementById('favOut');
     if(!fav.length){ out.innerHTML='<p class="empty">Toque na estrela ★ ao lado das matérias que você mais quer. Aqui aparece o que dá para fazer para entrar em cada uma.</p>'; return }
     out.innerHTML='<div class="fav-l">'+fav.map(n=>{ const m=M.find(x=>x.nome===n), {a,L}=plano(m);
-      return `<div class="fav"><div class="fav-h"><button class="star" type="button" data-star="${esc(n)}" aria-pressed="true" aria-label="Tirar ${esc(n)} das favoritas">★</button><b>${esc(n)}</b><span class="pill ${a.cls}">${esc(a.txt)}</span></div><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>` }).join('')+'</div>';
+      return `<details class="fav" data-fav="${esc(n)}" ${favAb.has(n)?'open':''}><summary class="fav-h"><button class="star" type="button" data-star="${esc(n)}" aria-pressed="true" aria-label="Tirar ${esc(n)} das favoritas">★</button><b>${esc(n)}</b><span class="pill ${a.cls}">${esc(a.txt)}</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></details>` }).join('')+'</div>';
   };
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-star]'); if(!b) return; e.stopPropagation(); e.preventDefault();
     const n=b.dataset.star; st.fav=st.fav||{}; if(st.fav[n]) delete st.fav[n]; else st.fav[n]=true; save();
@@ -2194,47 +2320,95 @@ function aplicarGrade(L,atual){
   const _rd=renderDetail; renderDetail=function(){ _rd(); document.getElementById('det').insertAdjacentHTML('afterbegin','<button class="det-x" type="button" aria-label="Fechar">×</button>') };
 }
 
-{ const mq=matchMedia('(max-width:640px)'), d=document.getElementById('secDados'), casa=d.parentNode, lugar=document.getElementById('logPanel');
-  const mover=()=>{ if(mq.matches){ if(d.parentNode!==lugar.parentNode){ d.style.marginTop='var(--gap)'; lugar.parentNode.insertBefore(d,lugar) } } else if(d.parentNode!==casa){ d.style.marginTop=''; casa.appendChild(d) } };
-  mq.addEventListener('change',mover); mover(); }
 
-/* ===== Projeção da média, período a período ===== */
+
+/* ===== Simulador da média, período a período e disciplina a disciplina ===== */
 {
-  const f1=v=>fmt(Math.round(v*10)/10), DUR=92;
-  const pad=document.getElementById('mpPad');
+  const f1=v=>fmt(Math.round(v*10)/10), DUR=92, esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const pad=document.getElementById('mpPad'), pint=document.getElementById('mpInt');
+  const abertos=new Set();
+  const intVal=()=>num(st.simInt)??100;
+  const nomes=p=>(st.futuras||{})[p]||[];
+  const qtd=p=>nomes(p).length||DISC_POR_PER[p-1];
+  const padrao=p=>p>=9?intVal():num(st.simPad);
+  const base=p=>num((st.sim||{})[p])??padrao(p);
+  function notasPer(p){ const d=(st.simDisc||{})[p]||{}, b=base(p), r=[]; for(let i=0;i<qtd(p);i++) r.push(num(d[i])??b); return r }
+  function mediaPer(p){ const r=notasPer(p); return r.every(v=>v!=null)?r.reduce((a,v)=>a+v,0)/r.length:null }
   function caminho(b){
-    const fim=Math.max(8,b.pc+1), rows=[]; let soma=b.mv*b.n, n=b.n;
-    for(let p=b.pc+1;p<=Math.min(12,fim);p++){ const k=DISC_POR_PER[p-1]; const v=num((st.sim||{})[p])??num(st.simPad)??null;
-      if(v==null){ rows.push({p,k,v:null,g:null}); continue }
+    const rows=[]; let soma=b.mv*b.n, n=b.n, parou=false;
+    for(let p=b.pc+1;p<=12;p++){ const k=qtd(p), v=mediaPer(p);
+      if(v==null||parou){ parou=true; rows.push({p,k,v,g:null}); continue }
       soma+=v*k; n+=k; rows.push({p,k,v,g:soma/n}) }
     return rows;
   }
-  function precisaAte(b,ate){ let q=0; for(let p=b.pc+1;p<=ate;p++) q+=DISC_POR_PER[p-1]; return q?((89.5*(b.n+q))-b.mv*b.n)/q:null }
+  // média necessária nos períodos de aula (até o 8º) para chegar a 89,5 no fim do período "ate"
+  function precisaMeta(b,ate){ let qa=0, si=0, qi=0;
+    for(let p=b.pc+1;p<=ate;p++){ if(p>=9){ si+=intVal()*qtd(p); qi+=qtd(p) } else qa+=qtd(p) }
+    if(!qa) return null; return (89.5*(b.n+qa+qi)-b.mv*b.n-si)/qa }
+  const tag=v=>v>100?'<i class="bad">impossível</i>':v>DUR?'<i class="hard">muito difícil</i>':v<=0?'<i class="ok">já garantido</i>':'';
   window.renderMP=()=>{
-    const b=baseMedia(), out=document.getElementById('mpOut'), tab=document.getElementById('mpTab');
+    const b=baseMedia(), out=document.getElementById('mpOut'), tab=document.getElementById('mpTab'), res=document.getElementById('mpRes');
     if(document.activeElement!==pad) pad.value=st.simPad||'';
-    if(!b){ tab.innerHTML=''; out.innerHTML='<p class="no">Coloque a média global e até que período você já concluiu para ver a simulação.</p>'; return }
-    const rows=caminho(b);
-    tab.innerHTML=`<table class="mpt"><thead><tr><th>Período</th><th>Disc.</th><th>Sua média</th><th>Global</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.g!=null&&r.g>=89.5?'hit':''}"><td>${r.p}º</td><td>${r.k}</td><td><input data-p="${r.p}" inputmode="decimal" value="${(st.sim||{})[r.p]??''}" placeholder="${st.simPad||'–'}" aria-label="Sua média no ${r.p}º período"></td><td>${r.g!=null?f1(r.g):'–'}</td></tr>`).join('')}</tbody></table>`;
+    if(document.activeElement!==pint) pint.value=st.simInt||'';
+    if(!b){ tab.innerHTML=''; res.innerHTML=''; out.innerHTML='<p class="no">Puxe as notas do EduConnect ou preencha a média e o período em Seus dados.</p>'; return }
+    const rows=caminho(b), r8=rows.find(r=>r.p===8), rF=rows.at(-1), hit=rows.find(r=>r.g!=null&&r.g>=89.5);
+    const chip=(l,v,extra='')=>`<div class="mr"><span>${l}</span><b class="num">${v==null?'–':f1(v)}</b>${v!=null?`<small>${mediaPts(v)} de 20${extra}</small>`:''}</div>`;
+    res.innerHTML=chip('Hoje',b.mv)+(r8&&b.pc<8?chip('Fim do 8º',r8.g):'')+chip('Fim do curso',rF?rF.g:b.mv);
+    tab.innerHTML=rows.map(r=>{ const ab=abertos.has(r.p), d=(st.simDisc||{})[r.p]||{}, nm=nomes(r.p), temD=Object.values(d).some(v=>num(v)!=null);
+      const disc=ab?`<div class="mpd">${Array.from({length:r.k},(_,i)=>`<label class="mpd-i"><span>${esc(nm[i]||'Disciplina '+(i+1))}</span><input data-p="${r.p}" data-i="${i}" inputmode="decimal" value="${esc(d[i]??'')}" placeholder="${base(r.p)??'–'}" aria-label="Nota em ${esc(nm[i]||'disciplina '+(i+1))}, ${r.p}º período"></label>`).join('')}${temD?`<button class="lnk" type="button" data-limpa="${r.p}">Apagar notas por disciplina</button>`:''}</div>`:'';
+      return `<div class="mpr${r.g!=null&&r.g>=89.5?' hit':''}${r.p>=9?' int':''}"><span class="mpr-p">${r.p}º<small>${r.k} disc.${r.p>=9?' · internato':''}</small></span><input data-p="${r.p}" inputmode="decimal" value="${esc((st.sim||{})[r.p]??'')}" placeholder="${temD&&r.v!=null?f1(r.v):(padrao(r.p)??'–')}" aria-label="Sua média no ${r.p}º período"${temD?' title="Calculada pelas notas por disciplina"':''}><span class="mpr-g num">${r.g!=null?f1(r.g):'–'}</span><button class="mpr-b" type="button" data-abre="${r.p}" aria-expanded="${ab}">${ab?'Fechar':'Por disciplina'}</button>${disc}</div>` }).join('');
     const L=[];
-    const ult=[...rows].reverse().find(r=>r.g!=null);
-    if(Math.floor(b.mv+.5)>=90) L.push('<p>Sua média já arredonda para 90: são os 20 pontos máximos. O plano é só não deixar cair abaixo de 89,5.</p>');
+    if(Math.floor(b.mv+.5)>=90) L.push('<p>Sua média já conta como 90. Só não deixe cair abaixo de 89,5.</p>');
     else {
-      if(ult){ const hit=rows.find(r=>r.g!=null&&r.g>=89.5);
-        L.push(hit?`<p>Com essas notas, sua média chega a 89,5 no fim do <b>${hit.p}º período</b> e passa a valer 20 no barema.</p>`:`<p>Com essas notas você termina o ${ult.p}º com <b>${f1(ult.g)}</b> (${mediaPts(ult.g)} de 20 no barema). Ainda não chega a 89,5.</p>`) }
-      const metas=[b.pc+1,b.pc+2,b.pc+3,8,12].filter((p,i,a)=>p<=12&&p>b.pc&&a.indexOf(p)===i).map(p=>[p,precisaAte(b,p)]);
-      L.push('<p><b>Média necessária em todos os períodos até:</b></p><p>'+metas.map(([p,v])=>`${p}º: <b>${v>100?'impossível':f1(Math.max(v,0))}</b>${v>DUR&&v<=100?' (muito difícil)':''}`).join(' · ')+'</p>');
-      const realista=metas.find(([,v])=>v<=DUR);
-      L.push(realista?`<p>Mantendo ${DUR} (muito esforço, mas possível), você chega a 90 no fim do ${realista[0]}º período.</p>`:`<p class="no">Nem mantendo ${DUR} em todos os períodos a média chega a 89,5. Para o barema, os 5 pontos da faixa de 90 saem mais fácil com extras (uma extensão já dá 4).</p>`);
+      L.push(hit?`<p class="ok">Com essas notas você chega a 90 no fim do <b>${hit.p}º período</b>.</p>`:rows.some(r=>r.g!=null)?'<p>Com essas notas você ainda não chega a 89,5.</p>':'<p class="no">Coloque a média que você consegue manter para ver a projeção.</p>');
+      const m8=b.pc<8?precisaMeta(b,8):null, m12=precisaMeta(b,12);
+      const it=[]; if(m8!=null) it.push(`<li><span>Ter 90 já no fim do 8º</span><b class="num">${m8>100||m8<=0?'':f1(m8)}</b>${tag(m8)}</li>`);
+      if(m12!=null) it.push(`<li><span>Ter 90 no fim do curso, com ${fmt(intVal())} no internato</span><b class="num">${m12>100||m12<=0?'':f1(m12)}</b>${tag(m12)}</li>`);
+      if(it.length) L.push(`<p class="mp-h">Média que você precisa em todos os períodos de aula para:</p><ul class="mp-m">${it.join('')}</ul>`);
     }
-    L.push(`<p class="no">Do 1º ao ${b.pc}º são ${b.n} disciplinas. A conta trata a média global como média simples das notas.</p>`);
     out.innerHTML=L.join('');
   };
   pad.addEventListener('input',()=>{ st.simPad=pad.value.trim(); save(); renderMP() });
-  document.getElementById('mpTab').addEventListener('input',e=>{ const i=e.target.closest('input[data-p]'); if(!i) return; st.sim=st.sim||{}; st.sim[i.dataset.p]=i.value.trim(); save();
-    const pos=i.selectionStart, p=i.dataset.p; renderMP(); const n=document.querySelector(`#mpTab input[data-p="${p}"]`); n.focus(); try{n.setSelectionRange(pos,pos)}catch(_){} });
+  pint.addEventListener('input',()=>{ st.simInt=pint.value.trim(); save(); renderMP() });
+  const tab=document.getElementById('mpTab');
+  tab.addEventListener('input',e=>{ const i=e.target.closest('input[data-p]'); if(!i) return; const p=i.dataset.p, di=i.dataset.i;
+    if(di!=null){ st.simDisc=st.simDisc||{}; (st.simDisc[p]=st.simDisc[p]||{})[di]=i.value.trim() } else { st.sim=st.sim||{}; st.sim[p]=i.value.trim() }
+    save(); const pos=i.selectionStart; renderMP();
+    const n=tab.querySelector(di!=null?`input[data-p="${p}"][data-i="${di}"]`:`input[data-p="${p}"]:not([data-i])`); if(n){ n.focus(); try{n.setSelectionRange(pos,pos)}catch(_){} } });
+  tab.addEventListener('click',e=>{ const a=e.target.closest('[data-abre]'), l=e.target.closest('[data-limpa]');
+    if(a){ const p=+a.dataset.abre; abertos.has(p)?abertos.delete(p):abertos.add(p); renderMP(); const x=tab.querySelector(`[data-abre="${p}"]`); x&&x.focus() }
+    if(l){ if(st.simDisc) delete st.simDisc[l.dataset.limpa]; save(); renderMP() } });
   const _ra2=renderAll; renderAll=function(){ _ra2(); renderMP() };
 }
+/* ===== Painéis recolhíveis ===== */
+{
+  const PADRAO={whatPanel:true};
+  const paineis=[...document.querySelectorAll('.fold')];
+  const fechado=id=>(st.dobra||{})[id]??PADRAO[id]??false;
+  const chev='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const btTudo=document.getElementById('dobraTudo');
+  function aplicar(p){ const f=fechado(p.id); p.classList.toggle('is-closed',f); const b=p.querySelector('.fold-b'); b.setAttribute('aria-expanded',!f); b.setAttribute('aria-label',(f?'Abrir ':'Recolher ')+p.querySelector('h2').textContent) }
+  function tudo(){ btTudo.textContent=paineis.every(p=>fechado(p.id))?'Abrir tudo':'Recolher tudo' }
+  function set(p,f){ st.dobra=st.dobra||{}; st.dobra[p.id]=f; save(); aplicar(p); tudo() }
+  paineis.forEach(p=>{ const ph=p.querySelector('.ph'); ph.insertAdjacentHTML('beforeend',`<button class="fold-b" type="button">${chev}</button>`);
+    ph.addEventListener('click',e=>{ if(e.target.closest('button,a,input,select,label')&&!e.target.closest('.fold-b')) return; set(p,!fechado(p.id)) });
+    aplicar(p) });
+  tudo();
+  btTudo.addEventListener('click',()=>{ const f=!paineis.every(p=>fechado(p.id)); paineis.forEach(p=>{ st.dobra=st.dobra||{}; st.dobra[p.id]=f; aplicar(p) }); save(); tudo() });
+  // ao ir para um painel pela barra de baixo, abre ele
+}
+/* ===== Abas ===== */
+const VIEWS=['inicio','chances','media','materias','retro'];
+function irPara(v,rolar){ if(!VIEWS.includes(v)) v='inicio';
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.view!==v);
+  document.body.dataset.view=v;
+  document.querySelectorAll('[data-v]').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v));
+  if(location.hash.slice(1)!==v) history.replaceState(null,'','#'+v);
+  if(rolar) scrollTo({top:0}); }
+addEventListener('hashchange',()=>irPara(location.hash.slice(1),true));
+document.addEventListener('click',e=>{ const a=e.target.closest('a[data-v], a.atalho'); if(!a) return; e.preventDefault(); const v=a.getAttribute('href').slice(1); if(location.hash.slice(1)!==v) history.pushState(null,'','#'+v); irPara(v,true) });
+addEventListener('popstate',()=>irPara(location.hash.slice(1),true));
+irPara(location.hash.slice(1));
 /* ===== Outra aba mudou os dados (ex.: o favorito do EduConnect abriu o site em outra aba) ===== */
 addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ st=Object.assign(st,JSON.parse(e.newValue)); document.getElementById('media').value=st.media||''; document.getElementById('pc').value=perConcl()??''; renderAll() }catch(_){} });
 renderAll();
